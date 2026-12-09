@@ -78,4 +78,4 @@ Newest first. One line per meaningful change.
 |---|---|
 | 2026-12-09 | Added `memory-bank/progress.md` |
 | 2026-12-08 | Added `memory-bank/projectbrief.md` and `memory-bank/techContext.md` |
-| 2026-12-07 | Forked the official template; created branch `feature/agent-memory-bank`; added `BRIEFING.md` |
+| 2026-12-07 | Started this milestone on the fork (forked 2026-09-03); created branch `feature/agent-memory-bank`; added `BRIEFING.md` |

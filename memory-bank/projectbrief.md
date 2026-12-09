@@ -41,7 +41,7 @@ The clinical work is strong, but the infrastructure under it has not kept pace w
 
 ### 🏥 Clinical Operations — Dr. Marcus Reid (Director, ~120 clinical staff)
 - **Problem:** two EHRs that don't communicate; patient history doesn't follow the patient across locations or the US–UK boundary.
-- **KPI:** clinical staff spend **35 min/day** on documentation that AI could assist with.
+- **Metric:** clinical staff spend **35 min/day** on documentation that AI could assist with.
 - **What they need:** a unified patient record API that surfaces data from both EHR systems; AI-assisted clinical documentation to reduce administrative time; cross-location patient history visibility; and a clinical operations dashboard showing appointment volume, patient flow, and documentation time by location.
 
 ### 🗓️ Patient Experience and Access — Priya Nair (Manager, London)
@@ -56,7 +56,7 @@ The clinical work is strong, but the infrastructure under it has not kept pace w
 
 ### 🔒 Compliance and Data Governance — Claire Whitfield (Manager)
 - **Problem:** two legal frameworks (**HIPAA** in the US, **UK GDPR** in the UK). Access logs are kept separately in each EHR, audit trails are incomplete, and patient data requests are compiled by hand.
-- **Note:** her team is small, but her authority is significant. Any system HealthCore builds or adopts must be evaluated through this lens.
+- **Note:** Claire's team is small, but her authority is significant. Any system HealthCore builds or adopts must be evaluated through this lens.
 - **What they need:** a centralised compliance monitoring dashboard showing data access patterns across both jurisdictions; automated audit trail consolidation; a patient data request automation tool that compiles records from all systems; and a compliance risk scoring system that flags potential violations before they become breaches.
 
 ### 👥 People and Workforce — Diane Foster (Manager)
@@ -74,9 +74,9 @@ The clinical work is strong, but the infrastructure under it has not kept pace w
 
 ---
 
-## 4. Key KPIs at a glance
+## 4. Key KPIs and metrics at a glance
 
-| KPI | Current value | Owner | Source |
+| KPI / metric | Current value | Owner | Source |
 |---|---|---|---|
 | No-show rate | 22% (~$1.8M/yr lost) | Priya Nair | BRIEFING.md |
 | US claims denial rate | 14% (industry avg 5–8%) | Tom Callahan | BRIEFING.md |
