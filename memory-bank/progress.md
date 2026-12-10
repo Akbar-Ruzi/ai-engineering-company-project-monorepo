@@ -12,7 +12,7 @@
 |---|---|
 | Company context (`BRIEFING.md`) | ✅ Added (HealthCore) |
 | Memory bank (`projectbrief.md`, `techContext.md`, `progress.md`) | ✅ Added |
-| Agent protocol (`AGENTS.md`) | ⏳ Not created yet |
+| Agent protocol (`AGENTS.md`) | ✅ Added |
 | Development rules (`.agents/rules/`) | ⏳ Not created yet |
 | Agent skill (`.agents/skills/`) | ⏳ Not created yet |
 | Product apps (`uis/website`, `uis/backoffice`, `services/`) | ⛔ Not created, **by design**: this milestone only documents where they go |
@@ -38,7 +38,7 @@
 
 ## 3. In progress (this milestone)
 
-- [ ] `AGENTS.md` at the repo root: session-start reads, a pre-commit workflow (≥4 ordered steps), and protected paths
+- [x] `AGENTS.md` at the repo root: session-start reads, a pre-commit workflow (≥4 ordered steps), and protected paths
 - [ ] At least one scoped rule in `.agents/rules/`
 - [ ] At least one skill in `.agents/skills/<skill-name>/SKILL.md` with a single objective, documented inputs, and verifiable acceptance criteria
 - [ ] Self-check against the milestone rubric
@@ -59,7 +59,6 @@ Only what the sources state. Do not plan features that are not asked for.
 
 | # | Question | Where it matters |
 |---|---|---|
-| Q1 | Must `CONTEXT.md` also be filled, or is `BRIEFING.md` enough? (D2: left unchanged for now) | Ask the instructor |
 | Q2 | The name of the FastAPI app subfolder inside `services/` (e.g. `api/`) | Backend milestone |
 | Q3 | Frontend framework for `uis/` | Web milestone |
 | Q4 | Database | Backend milestone |
@@ -76,6 +75,8 @@ Newest first. One line per meaningful change.
 
 | Date | Change |
 |---|---|
+| 2026-12-10 | Resolved Q1: follow the milestone, so company context lives only in `BRIEFING.md` and `CONTEXT.md` stays unchanged (D2 updated) |
+| 2026-12-09 | Added `AGENTS.md` (session-start reads, 7-step pre-commit workflow, protected paths, stop-and-ask rules) |
 | 2026-12-09 | Added `memory-bank/progress.md` |
 | 2026-12-08 | Added `memory-bank/projectbrief.md` and `memory-bank/techContext.md` |
 | 2026-12-07 | Started this milestone on the fork (forked 2026-09-03); created branch `feature/agent-memory-bank`; added `BRIEFING.md` |

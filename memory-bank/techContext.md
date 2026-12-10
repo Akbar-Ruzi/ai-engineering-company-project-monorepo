@@ -108,7 +108,7 @@ The intended location comes from the template's "Where should I put this?" guide
 | # | Decision | Why |
 |---|---|---|
 | D1 | `BRIEFING.md` at the repo root is the **source of truth** for company context | Milestone instruction |
-| D2 | `CONTEXT.md` is **left unchanged** for now | The milestone uses `BRIEFING.md`; whether `CONTEXT.md` must also be filled is an open question for the instructor |
+| D2 | `CONTEXT.md` (and `CONTEXT.es.md`) is **left unchanged** as the template placeholder. Company context lives only in `BRIEFING.md` | The milestone instructions say to copy the briefing into `BRIEFING.md`; they take precedence over the template's `CONTEXT.md` note (developer decision, 2026-12-10) |
 | D3 | No app is created in this milestone, only documented | Milestone: "does not ask you to create the apps" |
 | D4 | `services/` follows the root README: **one centralized FastAPI app** with modules per domain. The subfolder name (e.g. `api/`) is **Not decided** | The root README recommends it; `services/README.md` says "one subfolder per service", and the two are reconciled by putting that single app in one subfolder |
 | D5 | No real patient data (PHI) and no secrets in the repo; use synthetic or anonymized data only | HIPAA + UK GDPR (`projectbrief.md` §5); `data/raw/README.md` and `data/eval/README.md` |
