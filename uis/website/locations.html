@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en" data-translatable-page data-page-state="loading">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      html:not([data-page-state="ready"]) body > :not(#page-status):not(noscript):not(script) { display: none !important; }
+    </style>
+    <link rel="stylesheet" href="./css/page-loading.css" />
+    <script src="./js/page-loading.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title data-i18n="locations.meta.title">HealthCore</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="./js/tailwind-config.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body class="flex min-h-screen flex-col bg-white font-sans text-slate-700">
+    <div id="page-status" role="status" aria-live="polite" aria-atomic="true">
+      <p id="page-status-message"><span lang="en">Loading ...</span><span lang="es">Cargando...</span></p>
+      <a id="page-retry" href="" hidden><span lang="en">Retry</span><span lang="es">Reintentar</span></a>
+    </div>
+    <noscript>
+      <style>#page-status { display: none; }</style>
+      <div class="page-noscript"><span lang="en">Please enable JavaScript to view this page.</span><span lang="es">Activa JavaScript para ver esta p&aacute;gina.</span></div>
+    </noscript>
+    <!-- Shared header -->
+    <div id="header" class="sticky top-0 z-50"></div>
+
+    <!-- Locations directory -->
+    <main id="main-content" tabindex="-1" class="flex-1 bg-[#f7f8fd]">
+      <section class="bg-[#eef3ff]" aria-labelledby="locations-heading">
+        <div class="mx-auto grid max-w-[1600px] gap-7 px-5 py-10 md:grid-cols-[minmax(0,1fr)_204px] md:items-center lg:px-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-12">
+          <div>
+            <p class="inline-flex items-center gap-2 rounded-full bg-[#91e0fa] px-3 py-2 text-xs font-extrabold uppercase tracking-wide text-[#08657b]">
+              <i data-lucide="building-2" class="size-4 shrink-0" aria-hidden="true"></i>
+              <span><span data-i18n="locations.intro.badge"></span></span>
+            </p>
+            <h1 id="locations-heading" class="mt-5 text-3xl font-extrabold leading-tight text-navy md:text-4xl"><span data-i18n="locations.intro.title"></span></h1>
+            <p class="mt-4 max-w-4xl text-lg leading-8 text-slate-600 lg:text-[22px] lg:leading-9"><span data-i18n="locations.intro.description"></span></p>
+          </div>
+          <div class="flex flex-wrap gap-3 md:flex-col lg:flex-row lg:self-end">
+            <div class="flex items-center gap-3 rounded-xl bg-white p-4 shadow-sm">
+              <i data-lucide="badge-check" class="size-6 shrink-0 text-teal" aria-hidden="true"></i>
+              <div><p class="text-xs font-extrabold"><span data-i18n="locations.stats.centers"></span></p><p class="mt-1 font-extrabold text-navy"><span data-i18n="locations.stats.locations"></span></p></div>
+            </div>
+            <div class="flex items-center gap-3 rounded-xl bg-white p-4 shadow-sm">
+              <i data-lucide="languages" class="size-6 shrink-0 text-teal" aria-hidden="true"></i>
+              <div><p class="text-xs font-extrabold"><span data-i18n="locations.stats.bilingual"></span></p><p class="mt-1 font-extrabold text-navy"><span data-i18n="locations.stats.facilities"></span></p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="mx-auto max-w-[1600px] px-5 pb-24 lg:px-10 lg:pb-28">
+        <div class="flex flex-col gap-5 py-7 md:flex-row md:items-center md:justify-between">
+          <div role="group" data-i18n-aria-label="locations.filters.label" aria-label="" class="grid shrink-0 grid-cols-4 gap-2 md:flex md:gap-3">
+            <button type="button" data-region-filter="all" aria-pressed="true" aria-controls="clinic-grid" class="min-h-11 rounded-lg px-3 py-3 text-xs font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal md:px-5 md:text-sm bg-[#032348] text-white"><span data-i18n="locations.filters.all"></span> <span class="block md:inline">(6)</span></button>
+            <button type="button" data-region-filter="Texas" aria-pressed="false" aria-controls="clinic-grid" class="min-h-11 rounded-lg px-3 py-3 text-xs font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal md:px-5 md:text-sm bg-[#eef3ff] text-slate-600 hover:bg-blue-100">Texas <span class="block md:inline">(3)</span></button>
+            <button type="button" data-region-filter="Florida" aria-pressed="false" aria-controls="clinic-grid" class="min-h-11 rounded-lg px-3 py-3 text-xs font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal md:px-5 md:text-sm bg-[#eef3ff] text-slate-600 hover:bg-blue-100">Florida <span class="block md:inline">(2)</span></button>
+            <button type="button" data-region-filter="Georgia" aria-pressed="false" aria-controls="clinic-grid" class="min-h-11 rounded-lg px-3 py-3 text-xs font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal md:px-5 md:text-sm bg-[#eef3ff] text-slate-600 hover:bg-blue-100">Georgia <span class="block md:inline">(1)</span></button>
+          </div>
+        </div>
+        <p id="clinic-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+        <div id="clinic-grid" class="grid gap-7 pt-7 md:grid-cols-2 lg:grid-cols-3">
+          <article data-region="Texas" class="flex min-w-0 flex-col rounded-2xl bg-white p-7 shadow-sm lg:p-8" aria-labelledby="clinic-0">
+            <p class="text-sm font-extrabold uppercase tracking-wide text-teal"><span data-i18n="locations.types.metropolitan"></span></p>
+            <h2 id="clinic-0" class="mt-3 text-2xl font-bold leading-tight text-navy min-[900px]:text-[28px]">HealthCore Austin Central</h2>
+            <p class="mt-4 flex items-center gap-2 text-lg"><i data-lucide="map-pin" class="size-5 shrink-0 text-teal" aria-hidden="true"></i> Austin, TX</p>
+            <div class="mt-6 flex gap-3 rounded-xl bg-[#eef3ff] p-5">
+              <i data-lucide="clock" class="size-5 shrink-0 text-teal" aria-hidden="true"></i>
+              <div class="min-w-0">
+                <h3 class="text-xs font-extrabold uppercase tracking-wide"><span data-i18n="locations.hours.title"></span></h3>
+                <p class="mt-2 text-lg font-bold text-navy"><span data-i18n="locations.hours.weekdays7to8"></span></p>
+                <p class="mt-2 text-base leading-6"><span data-i18n="locations.hours.saturday9to3"></span></p>
+              </div>
+            </div>
+            <div class="mt-5 flex w-fit items-center gap-3 rounded-lg bg-[#e5edff] px-4 py-3">
+              <i data-lucide="globe" class="size-5 shrink-0 text-green-500" aria-hidden="true"></i>
+              <p class="text-xs font-extrabold leading-6"><span class="block text-navy"><span data-i18n="locations.staff.bilingual"></span></span></p>
+            </div>
+            <div class="mt-auto flex flex-col gap-2 pt-7 md:flex-row">
+              <a href="tel:+15123408800" data-i18n-aria-label="locations.clinics.austinCentral.call" aria-label="" class="flex min-h-14 min-w-0 flex-1 items-center justify-center gap-3 rounded-lg bg-[#032348] px-3 py-3 text-base font-bold text-white hover:bg-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
+                <i data-lucide="phone" class="size-4 shrink-0" aria-hidden="true"></i> (512) 340-8800
+              </a>
+              <a href="application.html?clinic=Austin%20Central" data-i18n-aria-label="locations.clinics.austinCentral.appointment" aria-label="" class="grid min-h-14 place-items-center rounded-lg bg-[#e5edff] p-3 text-navy hover:bg-blue-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal md:w-14">
+                <i data-lucide="calendar-plus" class="size-5" aria-hidden="true"></i>
+              </a>
+            </div>
+          </article>
+
+          <article data-region="Texas" class="flex min-w-0 flex-col rounded-2xl bg-white p-7 shadow-sm lg:p-8" aria-labelledby="clinic-1">
+            <p class="text-sm font-extrabold uppercase tracking-wide text-teal"><span data-i18n="locations.types.suburban"></span></p>
+            <h2 id="clinic-1" class="mt-3 text-2xl font-bold leading-tight text-navy min-[900px]:text-[28px]">HealthCore Austin North</h2>
+            <p class="mt-4 flex items-center gap-2 text-lg"><i data-lucide="map-pin" class="size-5 shrink-0 text-teal" aria-hidden="true"></i> Austin, TX</p>
+            <div class="mt-6 flex gap-3 rounded-xl bg-[#eef3ff] p-5">
+              <i data-lucide="clock" class="size-5 shrink-0 text-teal" aria-hidden="true"></i>
+              <div class="min-w-0">
+                <h3 class="text-xs font-extrabold uppercase tracking-wide"><span data-i18n="locations.hours.title"></span></h3>
+                <p class="mt-2 text-lg font-bold text-navy"><span data-i18n="locations.hours.weekdays8to7"></span></p>
+                <p class="mt-2 text-base leading-6"><span data-i18n="locations.hours.closedSaturdaySunday"></span></p>
+              </div>
+            </div>
+            <div class="mt-5 flex w-fit items-center gap-3 rounded-lg bg-[#e5edff] px-4 py-3">
+              <i data-lucide="globe" class="size-5 shrink-0 text-green-500" aria-hidden="true"></i>
+              <p class="text-xs font-extrabold leading-6"><span class="block text-navy"><span data-i18n="locations.staff.bilingual"></span></span></p>
+            </div>
+            <div class="mt-auto flex flex-col gap-2 pt-7 md:flex-row">
+              <a href="tel:+15123408810" data-i18n-aria-label="locations.clinics.austinNorth.call" aria-label="" class="flex min-h-14 min-w-0 flex-1 items-center justify-center gap-3 rounded-lg bg-[#032348] px-3 py-3 text-base font-bold text-white hover:bg-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
+                <i data-lucide="phone" class="size-4 shrink-0" aria-hidden="true"></i> (512) 340-8810
+              </a>
+              <a href="application.html?clinic=Austin%20North" data-i18n-aria-label="locations.clinics.austinNorth.appointment" aria-label="" class="grid min-h-14 place-items-center rounded-lg bg-[#e5edff] p-3 text-navy hover:bg-blue-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal md:w-14">
+                <i data-lucide="calendar-plus" class="size-5" aria-hidden="true"></i>
+              </a>
+            </div>
+          </article>
+
+          <article data-region="Texas" class="flex min-w-0 flex-col rounded-2xl bg-white p-7 shadow-sm lg:p-8" aria-labelledby="clinic-2">
+            <p class="text-sm font-extrabold uppercase tracking-wide text-teal"><span data-i18n="locations.types.specialty"></span></p>
+            <h2 id="clinic-2" class="mt-3 text-2xl font-bold leading-tight text-navy min-[900px]:text-[28px]">HealthCore San Antonio</h2>
+            <p class="mt-4 flex items-center gap-2 text-lg"><i data-lucide="map-pin" class="size-5 shrink-0 text-teal" aria-hidden="true"></i> San Antonio, TX</p>
+            <div class="mt-6 flex gap-3 rounded-xl bg-[#eef3ff] p-5">
+              <i data-lucide="clock" class="size-5 shrink-0 text-teal" aria-hidden="true"></i>
+              <div class="min-w-0">
+                <h3 class="text-xs font-extrabold uppercase tracking-wide"><span data-i18n="locations.hours.title"></span></h3>
+                <p class="mt-2 text-lg font-bold text-navy"><span data-i18n="locations.hours.weekdays8to6"></span></p>
+                <p class="mt-2 text-base leading-6"><span data-i18n="locations.hours.saturday9to1"></span></p>
+              </div>
+            </div>
+            <div class="mt-5 flex w-fit items-center gap-3 rounded-lg bg-[#e5edff] px-4 py-3">
+              <i data-lucide="globe" class="size-5 shrink-0 text-green-500" aria-hidden="true"></i>
+              <p class="text-xs font-extrabold leading-6"><span class="block text-navy"><span data-i18n="locations.staff.bilingual"></span></span></p>
+            </div>
+            <div class="mt-auto flex flex-col gap-2 pt-7 md:flex-row">
+              <a href="tel:+12107204400" data-i18n-aria-label="locations.clinics.sanAntonio.call" aria-label="" class="flex min-h-14 min-w-0 flex-1 items-center justify-center gap-3 rounded-lg bg-[#032348] px-3 py-3 text-base font-bold text-white hover:bg-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
+                <i data-lucide="phone" class="size-4 shrink-0" aria-hidden="true"></i> (210) 720-4400
+              </a>
+              <a href="application.html?clinic=San%20Antonio" data-i18n-aria-label="locations.clinics.sanAntonio.appointment" aria-label="" class="grid min-h-14 place-items-center rounded-lg bg-[#e5edff] p-3 text-navy hover:bg-blue-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal md:w-14">
+                <i data-lucide="calendar-plus" class="size-5" aria-hidden="true"></i>
+              </a>
+            </div>
+          </article>
+
+          <article data-region="Florida" class="flex min-w-0 flex-col rounded-2xl bg-white p-7 shadow-sm lg:p-8" aria-labelledby="clinic-3">
+            <p class="text-sm font-extrabold uppercase tracking-wide text-teal"><span data-i18n="locations.types.pavilion"></span></p>
+            <h2 id="clinic-3" class="mt-3 text-2xl font-bold leading-tight text-navy min-[900px]:text-[28px]">HealthCore Miami</h2>
+            <p class="mt-4 flex items-center gap-2 text-lg"><i data-lucide="map-pin" class="size-5 shrink-0 text-teal" aria-hidden="true"></i> Miami, FL</p>
+            <div class="mt-6 flex gap-3 rounded-xl bg-[#eef3ff] p-5">
+              <i data-lucide="clock" class="size-5 shrink-0 text-teal" aria-hidden="true"></i>
+              <div class="min-w-0">
+                <h3 class="text-xs font-extrabold uppercase tracking-wide"><span data-i18n="locations.hours.title"></span></h3>
+                <p class="mt-2 text-lg font-bold text-navy"><span data-i18n="locations.hours.weekdays7to8"></span></p>
+                <p class="mt-2 text-base leading-6"><span data-i18n="locations.hours.saturday9to4"></span></p>
+              </div>
+            </div>
+            <div class="mt-5 flex w-fit items-center gap-3 rounded-lg bg-[#e5edff] px-4 py-3">
+              <i data-lucide="globe" class="size-5 shrink-0 text-green-500" aria-hidden="true"></i>
+              <p class="text-xs font-extrabold leading-6"><span class="block text-navy"><span data-i18n="locations.staff.bilingual"></span></span></p>
+            </div>
+            <div class="mt-auto flex flex-col gap-2 pt-7 md:flex-row">
+              <a href="tel:+13055107700" data-i18n-aria-label="locations.clinics.miami.call" aria-label="" class="flex min-h-14 min-w-0 flex-1 items-center justify-center gap-3 rounded-lg bg-[#032348] px-3 py-3 text-base font-bold text-white hover:bg-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
+                <i data-lucide="phone" class="size-4 shrink-0" aria-hidden="true"></i> (305) 510-7700
+              </a>
+              <a href="application.html?clinic=Miami" data-i18n-aria-label="locations.clinics.miami.appointment" aria-label="" class="grid min-h-14 place-items-center rounded-lg bg-[#e5edff] p-3 text-navy hover:bg-blue-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal md:w-14">
+                <i data-lucide="calendar-plus" class="size-5" aria-hidden="true"></i>
+              </a>
+            </div>
+          </article>
+
+          <article data-region="Florida" class="flex min-w-0 flex-col rounded-2xl bg-white p-7 shadow-sm lg:p-8" aria-labelledby="clinic-4">
+            <p class="text-sm font-extrabold uppercase tracking-wide text-teal"><span data-i18n="locations.types.ambulatory"></span></p>
+            <h2 id="clinic-4" class="mt-3 text-2xl font-bold leading-tight text-navy min-[900px]:text-[28px]">HealthCore Orlando</h2>
+            <p class="mt-4 flex items-center gap-2 text-lg"><i data-lucide="map-pin" class="size-5 shrink-0 text-teal" aria-hidden="true"></i> Orlando, FL</p>
+            <div class="mt-6 flex gap-3 rounded-xl bg-[#eef3ff] p-5">
+              <i data-lucide="clock" class="size-5 shrink-0 text-teal" aria-hidden="true"></i>
+              <div class="min-w-0">
+                <h3 class="text-xs font-extrabold uppercase tracking-wide"><span data-i18n="locations.hours.title"></span></h3>
+                <p class="mt-2 text-lg font-bold text-navy"><span data-i18n="locations.hours.weekdays8to6"></span></p>
+                <p class="mt-2 text-base leading-6"><span data-i18n="locations.hours.closedWeekends"></span></p>
+              </div>
+            </div>
+            <div class="mt-5 flex w-fit items-center gap-3 rounded-lg bg-[#e5edff] px-4 py-3">
+              <i data-lucide="globe" class="size-5 shrink-0 text-green-500" aria-hidden="true"></i>
+              <p class="text-xs font-extrabold leading-6"><span class="block text-navy"><span data-i18n="locations.staff.bilingual"></span></span></p>
+            </div>
+            <div class="mt-auto flex flex-col gap-2 pt-7 md:flex-row">
+              <a href="tel:+14078926600" data-i18n-aria-label="locations.clinics.orlando.call" aria-label="" class="flex min-h-14 min-w-0 flex-1 items-center justify-center gap-3 rounded-lg bg-[#032348] px-3 py-3 text-base font-bold text-white hover:bg-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
+                <i data-lucide="phone" class="size-4 shrink-0" aria-hidden="true"></i> (407) 892-6600
+              </a>
+              <a href="application.html?clinic=Orlando" data-i18n-aria-label="locations.clinics.orlando.appointment" aria-label="" class="grid min-h-14 place-items-center rounded-lg bg-[#e5edff] p-3 text-navy hover:bg-blue-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal md:w-14">
+                <i data-lucide="calendar-plus" class="size-5" aria-hidden="true"></i>
+              </a>
+            </div>
+          </article>
+
+          <article data-region="Georgia" class="flex min-w-0 flex-col rounded-2xl bg-white p-7 shadow-sm lg:p-8" aria-labelledby="clinic-5">
+            <p class="text-sm font-extrabold uppercase tracking-wide text-teal"><span data-i18n="locations.types.regional"></span></p>
+            <h2 id="clinic-5" class="mt-3 text-2xl font-bold leading-tight text-navy min-[900px]:text-[28px]">HealthCore Atlanta</h2>
+            <p class="mt-4 flex items-center gap-2 text-lg"><i data-lucide="map-pin" class="size-5 shrink-0 text-teal" aria-hidden="true"></i> Atlanta, GA</p>
+            <div class="mt-6 flex gap-3 rounded-xl bg-[#eef3ff] p-5">
+              <i data-lucide="clock" class="size-5 shrink-0 text-teal" aria-hidden="true"></i>
+              <div class="min-w-0">
+                <h3 class="text-xs font-extrabold uppercase tracking-wide"><span data-i18n="locations.hours.title"></span></h3>
+                <p class="mt-2 text-lg font-bold text-navy"><span data-i18n="locations.hours.weekdays8to7"></span></p>
+                <p class="mt-2 text-base leading-6"><span data-i18n="locations.hours.closedWeekends"></span></p>
+              </div>
+            </div>
+            <div class="mt-5 flex w-fit items-center gap-3 rounded-lg bg-[#e5edff] px-4 py-3">
+              <i data-lucide="globe" class="size-5 shrink-0 text-green-500" aria-hidden="true"></i>
+              <p class="text-xs font-extrabold leading-6"><span class="block text-navy"><span data-i18n="locations.staff.bilingual"></span></span></p>
+            </div>
+            <div class="mt-auto flex flex-col gap-2 pt-7 md:flex-row">
+              <a href="tel:+14043309900" data-i18n-aria-label="locations.clinics.atlanta.call" aria-label="" class="flex min-h-14 min-w-0 flex-1 items-center justify-center gap-3 rounded-lg bg-[#032348] px-3 py-3 text-base font-bold text-white hover:bg-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
+                <i data-lucide="phone" class="size-4 shrink-0" aria-hidden="true"></i> (404) 330-9900
+              </a>
+              <a href="application.html?clinic=Atlanta" data-i18n-aria-label="locations.clinics.atlanta.appointment" aria-label="" class="grid min-h-14 place-items-center rounded-lg bg-[#e5edff] p-3 text-navy hover:bg-blue-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal md:w-14">
+                <i data-lucide="calendar-plus" class="size-5" aria-hidden="true"></i>
+              </a>
+            </div>
+          </article>
+        </div>
+
+        <section class="mt-14 rounded-2xl bg-[#eef3ff] p-6 md:p-8 lg:p-10" aria-labelledby="support-heading">
+          <div class="flex items-start gap-5">
+            <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-white"><i data-lucide="headset" class="size-6 text-teal" aria-hidden="true"></i></span>
+            <div class="flex min-w-0 flex-1 flex-col gap-6 md:flex-row md:items-center md:justify-between">
+              <div class="max-w-[850px]">
+                <h2 id="support-heading" class="text-xl font-bold text-navy"><span data-i18n="locations.support.title"></span></h2>
+                <p class="mt-3 text-lg leading-8 text-slate-600"><span data-i18n="locations.support.description"></span></p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Shared footer -->
+    <div id="footer"></div>
+
+    <!-- Shared component behavior -->
+    <script type="module" src="./js/components.js"></script>
+
+  </body>
+</html>
