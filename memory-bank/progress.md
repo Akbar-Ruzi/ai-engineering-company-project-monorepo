@@ -15,17 +15,25 @@
 | Agent protocol (`AGENTS.md`) | ✅ Added |
 | Development rules (`.agents/rules/`) | ✅ Added: `monorepo-structure.md` (always active) |
 | Agent skill (`.agents/skills/`) | ✅ Added: `pre-commit-delivery-check` |
-| Product apps (`uis/website`, `uis/backoffice`, `services/`) | ⛔ Not created, **by design**: this milestone only documents where they go |
+| Public website (`uis/website`, Milestone 1) | ✅ Added: copied from its own repo |
+| Domain models and scripts (`uis/transversal-project`, Milestone 2) | ✅ Merged (PR #2) |
+| Talent Pipeline Tracker (`uis/talent-pipeline-tracker`, Milestone 3) | ✅ Merged (PR #3) |
+| Agent infrastructure (Milestone 4) | ✅ Merged (PR #1) |
+| RAG knowledge base (Milestone 7) | ⏳ Built in a separate repo, not copied here yet |
+| `uis/backoffice`, `services/` | ⛔ Not created in this repo yet |
 | Data, agents, workflows for HealthCore | ⛔ None yet |
 
-**Active milestone:** AI-driven Engineering (agent infrastructure)
-**Active branch:** `feature/agent-memory-bank` → PR into `main` of the fork
+**Current work:** bringing earlier milestones into this repo
+**Active branch:** `feature/public-website` → PR into `main` of the fork
 
 ---
 
 ## 2. What is implemented today
 
-- The template monorepo structure (all top-level folders with their `README.md`), unchanged from the fork's `main`.
+- The template monorepo structure (all top-level folders with their `README.md`), with the newer 4Geeks dev container (PRs #2 and #3).
+- `uis/website/`: the public website, copied unchanged from `Akbar-Ruzi/healthcore-public-website` (commit `029230c`). Its commit history stays in that repo.
+- `uis/transversal-project/`: TypeScript domain models and utility functions.
+- `uis/talent-pipeline-tracker/`: the Next.js recruitment pipeline app.
 - `BRIEFING.md` at the repo root: the full HealthCore company briefing, copied word for word. It is the source of truth for all business context.
 - `memory-bank/` with three files:
   - `projectbrief.md`: company, core problem, the 7 departments with their KPIs and needs, business constraints, and goals.
@@ -35,21 +43,31 @@
 - `.agents/rules/monorepo-structure.md`: an always-active rule for where new code goes (folder table, no parallel trees, one subfolder + README per unit).
 - `.agents/skills/pre-commit-delivery-check/SKILL.md`: runs the `AGENTS.md` §3 workflow on staged changes and reports pass/fail for 6 acceptance criteria (one objective, inputs I1–I6).
 
-**There is no runnable code in the repo.** Nothing can be built, run, or tested yet.
+Each app runs on its own; see its `README.md`. There is no backend in the repo yet.
+
+**Known gap:** `uis/website/README.md` mentions `REVIEW.md` and `tests/validation.test.mjs`, but neither file is in the source repo's commit.
 
 ---
 
-## 3. In progress (this milestone)
+## 3. In progress
+
+AI-driven Engineering milestone:
 
 - [x] `AGENTS.md` at the repo root: session-start reads, a pre-commit workflow (≥4 ordered steps), and protected paths
 - [x] At least one scoped rule in `.agents/rules/`
 - [x] At least one skill in `.agents/skills/<skill-name>/SKILL.md` with a single objective, documented inputs, and verifiable acceptance criteria
 - [x] Self-check against the milestone rubric
-- [ ] Pull Request from `feature/agent-memory-bank` into `main` of the fork, with a link to `AGENTS.md`
+- [x] Pull Request from `feature/agent-memory-bank` into `main` of the fork, with a link to `AGENTS.md` (PR #1)
+
+Bringing earlier milestones into this repo:
+
+- [x] Milestone 2 (PR #2) and Milestone 3 (PR #3)
+- [ ] Milestone 1: Pull Request from `feature/public-website` into `main`
+- [ ] Milestone 7: copy from its separate repo
 
 ---
 
-## 4. Next steps (after this milestone)
+## 4. Next steps
 
 Only what the sources state. Do not plan features that are not asked for.
 
@@ -63,7 +81,7 @@ Only what the sources state. Do not plan features that are not asked for.
 | # | Question | Where it matters |
 |---|---|---|
 | Q2 | The name of the FastAPI app subfolder inside `services/` (e.g. `api/`) | Backend milestone |
-| Q3 | Frontend framework for `uis/` | Web milestone |
+| Q3 | Frontend framework for `uis/backoffice` | When the backoffice is added |
 | Q4 | Database | Backend milestone |
 | Q5 | Does the patient booking platform live in `uis/website` or a separate `uis/` portal? | When booking is built |
 | Q6 | Where the no-show and claims-denial models are served | When the models are built |
@@ -78,6 +96,9 @@ Newest first. One line per meaningful change.
 
 | Date | Change |
 |---|---|
+| 2026-12-12 | Copied the Milestone 1 public website into `uis/website`; updated the memory bank to match the repo (apps, dev container, checks) |
+| 2026-12-12 | Merged Milestone 2 (PR #2) and Milestone 3 (PR #3) into `main`, including the newer 4Geeks dev container |
+| 2026-12-12 | Merged the agent infrastructure (PR #1) |
 | 2026-12-12 | Self-check against the rubric: fixed 5 inconsistencies in `AGENTS.md`, the rule, the skill, and the memory bank |
 | 2026-12-11 | Added `.agents/skills/pre-commit-delivery-check/SKILL.md` |
 | 2026-12-11 | Added `.agents/rules/monorepo-structure.md` (always active) |

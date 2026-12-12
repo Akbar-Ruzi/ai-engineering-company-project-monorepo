@@ -13,34 +13,38 @@
 | Repo type | Monorepo, forked from the official template `4GeeksAcademy/ai-engineering-company-project-monorepo` |
 | Remotes | `origin` = the developer's fork · `upstream` = the 4Geeks template |
 | Default branch | `main` |
-| Branch naming | One feature branch per milestone/task, e.g. `feature/agent-memory-bank` (this milestone) |
+| Branch naming | One feature branch per milestone/task, e.g. `feature/public-website` |
 | Delivery | Pull Request from the feature branch into **`main` of the fork** (not the upstream). Merge only after approval |
 
 ---
 
 ## 2. Stack and tooling (what exists today)
 
-Sources: `.devcontainer/devcontainer.json`, `.devcontainer/post-create.sh`, root `README.md`.
+Sources: `.devcontainer/devcontainer.json`, root `README.md`, and each app's `README.md` and `package.json`.
 
 | Area | What the repo defines |
 |---|---|
-| Dev environment | Dev container image `mcr.microsoft.com/devcontainers/universal:2`, user `codespace`. Python and Node come from this image; **versions are not pinned in the repo** |
-| Python tooling | `pip` + **uv** (installed by `post-create.sh`, which then runs `uv sync`) |
-| JS/TS tooling | **pnpm** via corepack (enabled by `post-create.sh`) |
-| Containers | **Docker** via the mounted host socket (`/var/run/docker.sock`) |
+| Dev environment | Dev container image `mcr.microsoft.com/devcontainers/base:ubuntu-24.04`, user `vscode`, with **Python 3.12** and **Node 22** added as features |
+| Python tooling | `pip` + **uv** (installed by `postCreateCommand`, which runs `uv sync` only if a root `pyproject.toml` exists) |
+| JS/TS tooling | **pnpm** via corepack at the root (enabled by `postCreateCommand`). The two existing Node projects use **npm**, each with its own `package-lock.json` |
+| Containers | **Docker** via the `docker-outside-of-docker` dev container feature |
 | Forwarded ports | 3000, 8000, 5678 (their use is **not documented** in the repo) |
 | Backend (planned) | **FastAPI**: the root README describes `services/` as "one centralized FastAPI backend for the whole company" |
 | Shared types | `packages/shared/` → `@repo/shared-types` (`types/index.ts` only has placeholder types `Id` and `BaseEntity`) |
-| Frontend framework | **Not decided** |
+| Frontend | Differs per app (see §3). For `uis/backoffice`: **Not decided** |
 | Database | **Not decided** |
 
 ### What does NOT exist yet (do not assume it does)
-- No runnable apps, and no global scripts (root README: *"It does not include runnable apps or global scripts yet"*).
-- No root `package.json`, `pyproject.toml`, or lockfiles, and no workspace runner.
+- No backend: `services/` contains only its READMEs. No `uis/backoffice` either.
+- No global scripts. Each app is run from its own folder; see its `README.md`.
+- No root `package.json`, `pyproject.toml`, or lockfile, and no workspace runner.
 - No `docker-compose.yml`, although the root README says it should live at the repo root once created.
-- No formatter, linter, type checker, or test suite is configured.
+- No repo-wide formatter, linter, or type checker, and no automated test suite. Checks that exist per app:
+  - `uis/talent-pipeline-tracker`: `npm run lint`, `npx tsc --noEmit`, `npm run build`
+  - `uis/transversal-project`: `npm run typecheck`, `npm run format:check` (its `npm test` is only a placeholder that fails)
+  - `uis/website`: none
 - No CI configuration (no `.github/workflows/`).
-- `.gitignore` is empty.
+- The root `.gitignore` is empty.
 
 ---
 
@@ -50,14 +54,22 @@ Each top-level folder has **one responsibility**. Read a folder's `README.md` be
 
 ### Application layer (required mapping for this project)
 
-| Path | What goes here when created |
+| Path | What goes here |
 |---|---|
 | `/uis` | Frontend projects |
 | `./uis/website` | Public-facing corporate website (home `/`, brand and copy aligned with [`BRIEFING.md`](../BRIEFING.md)) |
 | `./uis/backoffice` | Internal company app (own layout, separate from the public site; entry view on `/`) |
 | `/services` | Backend APIs and services |
 
-**No apps exist yet.** `uis/` and `services/` exist but contain only their READMEs; `uis/website`, `uis/backoffice`, and the FastAPI app are created in later milestones. Do **not** create a parallel frontend or API tree anywhere else (e.g. `/frontend`, `/backend`, `/api`, `/apps`, `/web`).
+**What exists today:**
+
+| Folder | What it is | Technology |
+|---|---|---|
+| `uis/website` | Public website (Milestone 1): 5 pages, English and Spanish. The enquiry form is simulated; nothing is sent or stored | HTML, Tailwind CSS (CDN), vanilla JavaScript, no build step |
+| `uis/transversal-project` | Domain models and utility functions for claims, no-shows, and CME (Milestone 2), with a browser test page | TypeScript, Vite |
+| `uis/talent-pipeline-tracker` | Recruitment pipeline app for People and Workforce (Milestone 3). Uses an external mock API set in `.env.local` | Next.js 16, React 19, TypeScript, Tailwind CSS 4 |
+
+`uis/backoffice` and the FastAPI app do not exist yet. Do **not** create a parallel frontend or API tree anywhere else (e.g. `/frontend`, `/backend`, `/api`, `/apps`, `/web`).
 
 ### All other folders (from the template's root README)
 
@@ -109,7 +121,7 @@ The intended location comes from the template's "Where should I put this?" guide
 |---|---|---|
 | D1 | `BRIEFING.md` at the repo root is the **source of truth** for company context | Milestone instruction |
 | D2 | `CONTEXT.md` (and `CONTEXT.es.md`) is **left unchanged** as the template placeholder. Company context lives only in `BRIEFING.md` | The milestone instructions say to copy the briefing into `BRIEFING.md`; they take precedence over the template's `CONTEXT.md` note (developer decision, 2026-12-10) |
-| D3 | No app is created in this milestone, only documented | Milestone: "does not ask you to create the apps" |
+| D3 | No app is created in the AI-driven Engineering milestone, only documented | Milestone: "does not ask you to create the apps" |
 | D4 | `services/` follows the root README: **one centralized FastAPI app** with modules per domain. The subfolder name (e.g. `api/`) is **Not decided** | The root README recommends it; `services/README.md` says "one subfolder per service", and the two are reconciled by putting that single app in one subfolder |
 | D5 | No real patient data (PHI) and no secrets in the repo; use synthetic or anonymized data only | HIPAA + UK GDPR (`projectbrief.md` §5); `data/raw/README.md` and `data/eval/README.md` |
 

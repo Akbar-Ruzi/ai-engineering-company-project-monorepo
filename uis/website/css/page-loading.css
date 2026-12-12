@@ -1,0 +1,35 @@
+/* These fallback screens must work before Tailwind loads or when JavaScript fails. */
+#page-status,
+.page-noscript {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 16px;
+    padding: 24px;
+    background: #fff;
+    color: #202c36;
+    font: 16px/1.6 Arial, sans-serif;
+    text-align: center;
+}
+
+#page-status p {
+    margin: 0;
+}
+
+#page-retry {
+    color: #007f78;
+    text-decoration: underline;
+    padding: 12px;
+}
+
+#page-retry[hidden] {
+    display: none;
+}
+
+html[lang="es"] #page-status [lang="en"],
+html:not([lang="es"]) #page-status [lang="es"] {
+    display: none;
+}
