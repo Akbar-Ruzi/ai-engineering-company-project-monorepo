@@ -44,7 +44,7 @@ Before adding a file to a folder, **read** that folder's `README.md` and follow 
 
 ## 4. One subfolder + README per new unit
 
-Every new app, service, agent, skill, MCP server, workflow, or pipeline **gets its own subfolder with a `README.md`** that states: its goal, the technology used, and how to run it (root `README.md`, "How to start", step 6). Never drop loose files into the root of a top-level folder.
+Every new app, service, agent, MCP server, workflow, or pipeline **gets its own subfolder with a `README.md`** that states: its goal, the technology used, and how to run it (root `README.md`, "How to start", step 6). A new skill gets its own subfolder with a `SKILL.md` instead. Never drop loose files into the root of a top-level folder.
 
 ## 5. `.agents/` is not `/agents` or `/skills`
 
@@ -69,6 +69,6 @@ These must all be true. Each one can be checked with a command:
   ```bash
   comm -13 <(git ls-tree --name-only main | sort) <(git diff --cached --name-only --diff-filter=A | cut -d/ -f1 | sort -u)
   ```
-- [ ] Every new unit folder has a `README.md`.
+- [ ] Every new unit folder has a `README.md` (or a `SKILL.md`, for skills).
 - [ ] Nothing new under `/agents` or `/skills` is an agent instruction, and nothing under `.agents/` is product code.
 - [ ] `memory-bank/progress.md` is updated if a new unit was created.

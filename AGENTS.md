@@ -48,7 +48,7 @@ Run these steps **in order** before every commit. If a step fails, stop at step 
    ```bash
    git diff --cached | grep -iE '^\+.*((password|passwd|api[_-]?key|secret|token)[[:space:]]*[:=]|[0-9]{3}-[0-9]{2}-[0-9]{4}|(date of birth|dob|nhs number|mrn)[[:space:]]*[:=])'
    ```
-   It catches credential assignments (`api_key = …`), US SSN-format numbers, and date-of-birth / NHS-number / MRN fields. If it prints a line, remove the data, or confirm with the developer that it is a false positive.
+   It catches credential assignments (a key, password, or token followed by a value), US SSN-format numbers, and date-of-birth / NHS-number / MRN fields. If it prints a line, remove the data, or confirm with the developer that it is a false positive.
 6. **Update** [`memory-bank/progress.md`](./memory-bank/progress.md) if behaviour, structure, or decisions changed (status table, change log, open questions). Record new decisions in `techContext.md` §5.
 7. **Stop** if any step above failed: do not commit. Report which step failed and why to the developer.
 

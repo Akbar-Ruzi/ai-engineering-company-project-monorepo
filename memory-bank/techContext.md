@@ -57,7 +57,7 @@ Each top-level folder has **one responsibility**. Read a folder's `README.md` be
 | `./uis/backoffice` | Internal company app (own layout, separate from the public site; entry view on `/`) |
 | `/services` | Backend APIs and services |
 
-**None of these app folders exist yet.** They are created in later milestones. Do **not** create a parallel frontend or API tree anywhere else (e.g. `/frontend`, `/backend`, `/api`, `/apps`, `/web`).
+**No apps exist yet.** `uis/` and `services/` exist but contain only their READMEs; `uis/website`, `uis/backoffice`, and the FastAPI app are created in later milestones. Do **not** create a parallel frontend or API tree anywhere else (e.g. `/frontend`, `/backend`, `/api`, `/apps`, `/web`).
 
 ### All other folders (from the template's root README)
 

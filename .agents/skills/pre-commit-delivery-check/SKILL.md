@@ -32,6 +32,7 @@ The developer (or the calling agent) must provide all of these before the check 
 | I3 | **Planned commit message** | `Add pre-commit-delivery-check skill` + `No checks configured` |
 | I4 | **Structure changed?** Did behaviour, structure, or decisions change? (`yes` / `no`) | `yes` (a new skill was added) |
 | I5 | **Confirmed protected paths**: protected paths the developer explicitly approved for this commit (may be empty) | `.agents/` |
+| I6 | **Confirmed false positives**: scan matches the developer already confirmed are not real secrets or PHI (may be empty) | (empty) |
 
 Precondition: the intended files are already **staged** by the developer (`git add <files>` by name). If nothing is staged, stop and report that.
 
@@ -66,7 +67,7 @@ Each criterion is a yes/no check with a command. The commit is **ready** only if
 - [ ] **AC2, checks:** if step 2 found a `package.json` or `pyproject.toml`, all its checks exit with code 0. If it found neither, I3 contains the text `no checks configured` (case-insensitive).
 - [ ] **AC3, scope:** the staged file list from step 3 is **exactly** the I2 list, with no extra and no missing files.
 - [ ] **AC4, protected paths:** every path printed in step 4 is covered by I5. An empty output also passes.
-- [ ] **AC5, secrets / PHI:** the step 5 command prints **nothing**.
+- [ ] **AC5, secrets / PHI:** the step 5 command prints **nothing**, or only lines listed in I6.
 - [ ] **AC6, memory bank:** if I4 is `yes`, step 6 prints `memory-bank/progress.md`. If I4 is `no`, AC6 passes automatically.
 
 ---

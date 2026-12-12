@@ -25,7 +25,7 @@
 
 ## 2. What is implemented today
 
-- The template monorepo structure (all top-level folders with their `README.md`), unchanged from the official 4Geeks template.
+- The template monorepo structure (all top-level folders with their `README.md`), unchanged from the fork's `main`.
 - `BRIEFING.md` at the repo root: the full HealthCore company briefing, copied word for word. It is the source of truth for all business context.
 - `memory-bank/` with three files:
   - `projectbrief.md`: company, core problem, the 7 departments with their KPIs and needs, business constraints, and goals.
@@ -33,7 +33,7 @@
   - `progress.md`: this file.
 - `AGENTS.md` at the repo root: session-start reads, the 7-step pre-commit workflow, protected paths, stop-and-ask rules, and pointers to `.agents/`.
 - `.agents/rules/monorepo-structure.md`: an always-active rule for where new code goes (folder table, no parallel trees, one subfolder + README per unit).
-- `.agents/skills/pre-commit-delivery-check/SKILL.md`: runs the `AGENTS.md` §3 workflow on staged changes and reports pass/fail for 6 acceptance criteria (one objective, inputs I1–I5).
+- `.agents/skills/pre-commit-delivery-check/SKILL.md`: runs the `AGENTS.md` §3 workflow on staged changes and reports pass/fail for 6 acceptance criteria (one objective, inputs I1–I6).
 
 **There is no runnable code in the repo.** Nothing can be built, run, or tested yet.
 
@@ -44,7 +44,7 @@
 - [x] `AGENTS.md` at the repo root: session-start reads, a pre-commit workflow (≥4 ordered steps), and protected paths
 - [x] At least one scoped rule in `.agents/rules/`
 - [x] At least one skill in `.agents/skills/<skill-name>/SKILL.md` with a single objective, documented inputs, and verifiable acceptance criteria
-- [ ] Self-check against the milestone rubric
+- [x] Self-check against the milestone rubric
 - [ ] Pull Request from `feature/agent-memory-bank` into `main` of the fork, with a link to `AGENTS.md`
 
 ---
@@ -78,6 +78,7 @@ Newest first. One line per meaningful change.
 
 | Date | Change |
 |---|---|
+| 2026-12-12 | Self-check against the rubric: fixed 5 inconsistencies in `AGENTS.md`, the rule, the skill, and the memory bank |
 | 2026-12-11 | Added `.agents/skills/pre-commit-delivery-check/SKILL.md` |
 | 2026-12-11 | Added `.agents/rules/monorepo-structure.md` (always active) |
 | 2026-12-10 | Resolved Q1: follow the milestone, so company context lives only in `BRIEFING.md` and `CONTEXT.md` stays unchanged (D2 updated) |
