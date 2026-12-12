@@ -1,0 +1,157 @@
+<!-- Billing Denial Rate Calculator -->
+<section class="bg-white rounded-lg shadow-sm border p-6 mb-6">
+  <h2 class="text-xl font-semibold mb-4">Billing Denial Rate Calculator</h2>
+
+  <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+    <button
+      id="denial-rate"
+      class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700"
+    >
+      Calculate Denial Rate
+    </button>
+
+    <button
+      id="denial-payer"
+      class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700"
+    >
+      Denial Rate by Payer
+    </button>
+
+    <button
+      id="denial-location"
+      class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700"
+    >
+      Denial Rate by Location
+    </button>
+
+    <button
+      id="flag-high-denial-payers"
+      class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700"
+    >
+      Flag High Denial Payers (&gt;8%)
+    </button>
+  </div>
+</section>
+
+<!-- No-Show Cost Estimator -->
+<section class="bg-white rounded-lg shadow-sm border p-6 mb-6">
+  <h2 class="text-xl font-semibold mb-4">No-Show Cost Estimator</h2>
+  <p class="text-gray-600 mb-4">
+    Estimate revenue lost to no-shows during the 7 calendar days ending on the
+    week-ending date, including that date, and review no-show rates by location.
+  </p>
+
+  <div class="flex flex-wrap items-end gap-4 mb-4">
+    <label class="flex flex-col gap-1" for="no-show-location">
+      Clinic
+      <select id="no-show-location" class="border rounded px-3 py-2"></select>
+    </label>
+    <label class="flex flex-col gap-1" for="no-show-week-ending">
+      Week ending
+      <input
+        id="no-show-week-ending"
+        type="date"
+        value="2025-03-14"
+        required
+        class="border rounded px-3 py-2"
+      />
+    </label>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+    <button
+      id="no-show-cost"
+      class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700"
+    >
+      Calculate No-Show Cost
+    </button>
+  </div>
+
+  <hr class="my-4 border-gray-200" />
+
+  <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+    <button
+      id="no-show-rate-location"
+      class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700"
+    >
+      No-Show Rate by Location
+    </button>
+
+    <button
+      id="flag-high-no-show-locations"
+      class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700"
+    >
+      Flag High No-Show Locations (&gt;20%)
+    </button>
+  </div>
+</section>
+
+<!-- CME Compliance Tracker -->
+<section class="bg-white rounded-lg shadow-sm border p-6 mb-6">
+  <h2 class="text-xl font-semibold mb-4">CME Compliance Tracker</h2>
+
+  <label class="flex flex-col gap-1 mb-4" for="cme-as-of-date">
+    As of date
+    <input
+      id="cme-as-of-date"
+      type="date"
+      value="2025-07-01"
+      required
+      class="border rounded px-3 py-2"
+    />
+  </label>
+
+  <p class="text-gray-600 mb-4">
+    Sample test dates: July 1, 2025 shows Sandra at risk; January 1, 2026 shows
+    Marcus and Sandra overdue. David is complete on both dates.
+  </p>
+
+  <div class="flex flex-wrap gap-3">
+    <button
+      id="cme-report"
+      class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700"
+    >
+      Generate CME Report
+    </button>
+    <button
+      id="cme-at-risk"
+      class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700"
+    >
+      Get Clinicians at Risk
+    </button>
+  </div>
+
+  <hr class="my-4 border-gray-200" />
+
+  <div class="flex flex-wrap items-end gap-4">
+    <label class="flex flex-col gap-1" for="licence-as-of-date">
+      As of date
+      <input
+        id="licence-as-of-date"
+        type="date"
+        value="2026-04-01"
+        required
+        class="border rounded px-3 py-2"
+      />
+    </label>
+    <label class="flex flex-col gap-1" for="licence-days-threshold">
+      Licence alert threshold
+      <select id="licence-days-threshold" class="border rounded px-3 py-2">
+        <option value="90" selected>90 days — First alert</option>
+        <option value="30">30 days — Urgent alert</option>
+      </select>
+    </label>
+    <p class="text-gray-600 flex-1 min-w-64">
+      Licence alerts include the as-of date and threshold date, excluding
+      already expired licences. Try April 1, 2026: Marcus appears in the 90-day
+      alert but not the 30-day alert. For a 30-day result, try June 1, 2026:
+      Marcus's licence expires on June 30, 2026, with 29 days remaining.
+    </p>
+  </div>
+  <button
+    id="cme-expiring-licences"
+    class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 mt-4"
+  >
+    Get Clinicians with Expiring Licences
+  </button>
+</section>
