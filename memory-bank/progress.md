@@ -14,7 +14,7 @@
 | Memory bank (`projectbrief.md`, `techContext.md`, `progress.md`) | ✅ Added |
 | Agent protocol (`AGENTS.md`) | ✅ Added |
 | Development rules (`.agents/rules/`) | ✅ Added: `monorepo-structure.md` (always active) |
-| Agent skill (`.agents/skills/`) | ⏳ Not created yet |
+| Agent skill (`.agents/skills/`) | ✅ Added: `pre-commit-delivery-check` |
 | Product apps (`uis/website`, `uis/backoffice`, `services/`) | ⛔ Not created, **by design**: this milestone only documents where they go |
 | Data, agents, workflows for HealthCore | ⛔ None yet |
 
@@ -33,6 +33,7 @@
   - `progress.md`: this file.
 - `AGENTS.md` at the repo root: session-start reads, the 7-step pre-commit workflow, protected paths, stop-and-ask rules, and pointers to `.agents/`.
 - `.agents/rules/monorepo-structure.md`: an always-active rule for where new code goes (folder table, no parallel trees, one subfolder + README per unit).
+- `.agents/skills/pre-commit-delivery-check/SKILL.md`: runs the `AGENTS.md` §3 workflow on staged changes and reports pass/fail for 6 acceptance criteria (one objective, inputs I1–I5).
 
 **There is no runnable code in the repo.** Nothing can be built, run, or tested yet.
 
@@ -42,7 +43,7 @@
 
 - [x] `AGENTS.md` at the repo root: session-start reads, a pre-commit workflow (≥4 ordered steps), and protected paths
 - [x] At least one scoped rule in `.agents/rules/`
-- [ ] At least one skill in `.agents/skills/<skill-name>/SKILL.md` with a single objective, documented inputs, and verifiable acceptance criteria
+- [x] At least one skill in `.agents/skills/<skill-name>/SKILL.md` with a single objective, documented inputs, and verifiable acceptance criteria
 - [ ] Self-check against the milestone rubric
 - [ ] Pull Request from `feature/agent-memory-bank` into `main` of the fork, with a link to `AGENTS.md`
 
@@ -77,6 +78,7 @@ Newest first. One line per meaningful change.
 
 | Date | Change |
 |---|---|
+| 2026-12-11 | Added `.agents/skills/pre-commit-delivery-check/SKILL.md` |
 | 2026-12-11 | Added `.agents/rules/monorepo-structure.md` (always active) |
 | 2026-12-10 | Resolved Q1: follow the milestone, so company context lives only in `BRIEFING.md` and `CONTEXT.md` stays unchanged (D2 updated) |
 | 2026-12-09 | Added `AGENTS.md` (session-start reads, 7-step pre-commit workflow, protected paths, stop-and-ask rules) |
