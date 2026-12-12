@@ -13,38 +13,40 @@
 | Repo type | Monorepo, forked from the official template `4GeeksAcademy/ai-engineering-company-project-monorepo` |
 | Remotes | `origin` = the developer's fork · `upstream` = the 4Geeks template |
 | Default branch | `main` |
-| Branch naming | One feature branch per milestone/task, e.g. `feature/public-website` |
+| Branch naming | One feature branch per milestone/task, e.g. `feature/rag-knowledge-base` |
 | Delivery | Pull Request from the feature branch into **`main` of the fork** (not the upstream). Merge only after approval |
 
 ---
 
 ## 2. Stack and tooling (what exists today)
 
-Sources: `.devcontainer/devcontainer.json`, root `README.md`, and each app's `README.md` and `package.json`.
+Sources: `.devcontainer/devcontainer.json`, `pyproject.toml`, `docker-compose.yml`, root `README.md`, and each app's `README.md` and `package.json`.
 
 | Area | What the repo defines |
 |---|---|
 | Dev environment | Dev container image `mcr.microsoft.com/devcontainers/base:ubuntu-24.04`, user `vscode`, with **Python 3.12** and **Node 22** added as features |
-| Python tooling | `pip` + **uv** (installed by `postCreateCommand`, which runs `uv sync` only if a root `pyproject.toml` exists) |
-| JS/TS tooling | **pnpm** via corepack at the root (enabled by `postCreateCommand`). The two existing Node projects use **npm**, each with its own `package-lock.json` |
-| Containers | **Docker** via the `docker-outside-of-docker` dev container feature |
-| Forwarded ports | 3000, 8000, 5678 (their use is **not documented** in the repo) |
-| Backend (planned) | **FastAPI**: the root README describes `services/` as "one centralized FastAPI backend for the whole company" |
+| Python tooling | `pip` + **uv** (installed by `postCreateCommand`, which then runs `uv sync`). One root `pyproject.toml` and `uv.lock`, Python >= 3.12 |
+| JS/TS tooling | **pnpm** via corepack at the root (enabled by `postCreateCommand`). The three existing Node projects use **npm**, each with its own `package-lock.json` |
+| Containers | **Docker** via the `docker-outside-of-docker` dev container feature. `docker-compose.yml` starts Qdrant on port 6333 |
+| Forwarded ports | 3000, 8000, 5678 (3000: the Next.js apps; 8000: the API; the use of 5678 is **not documented**) |
+| Backend | **FastAPI** in `services/api/`, the single centralized app (D4) |
+| AI models | OpenAI: `gpt-4o-mini` (answers) and `text-embedding-3-small` (embeddings), set in `.env` (see `.env.example`) |
 | Shared types | `packages/shared/` → `@repo/shared-types` (`types/index.ts` only has placeholder types `Id` and `BaseEntity`) |
-| Frontend | Differs per app (see §3). For `uis/backoffice`: **Not decided** |
-| Database | **Not decided** |
+| Frontend | Differs per app (see §3) |
+| Vector database | **Qdrant**, collection `healthcore_knowledge` |
+| Relational database | **Not decided** |
 
 ### What does NOT exist yet (do not assume it does)
-- No backend: `services/` contains only its READMEs. No `uis/backoffice` either.
+- No relational database, and no login or user accounts.
 - No global scripts. Each app is run from its own folder; see its `README.md`.
-- No root `package.json`, `pyproject.toml`, or lockfile, and no workspace runner.
-- No `docker-compose.yml`, although the root README says it should live at the repo root once created.
-- No repo-wide formatter, linter, or type checker, and no automated test suite. Checks that exist per app:
+- No root `package.json`, and no workspace runner.
+- No Python formatter, linter, or type checker. Checks that do exist:
+  - Python (repo root): `uv run pytest`. All external calls are mocked, so no Docker or API key is needed
+  - `uis/backoffice`: `npm run lint`, `npx tsc --noEmit`, `npm run build`
   - `uis/talent-pipeline-tracker`: `npm run lint`, `npx tsc --noEmit`, `npm run build`
   - `uis/transversal-project`: `npm run typecheck`, `npm run format:check` (its `npm test` is only a placeholder that fails)
   - `uis/website`: none
 - No CI configuration (no `.github/workflows/`).
-- The root `.gitignore` is empty.
 
 ---
 
@@ -68,8 +70,12 @@ Each top-level folder has **one responsibility**. Read a folder's `README.md` be
 | `uis/website` | Public website (Milestone 1): 5 pages, English and Spanish. The enquiry form is simulated; nothing is sent or stored | HTML, Tailwind CSS (CDN), vanilla JavaScript, no build step |
 | `uis/transversal-project` | Domain models and utility functions for claims, no-shows, and CME (Milestone 2), with a browser test page | TypeScript, Vite |
 | `uis/talent-pipeline-tracker` | Recruitment pipeline app for People and Workforce (Milestone 3). Uses an external mock API set in `.env.local` | Next.js 16, React 19, TypeScript, Tailwind CSS 4 |
+| `uis/backoffice` | Internal app (Milestone 7): one page where coordinators ask the knowledge base a question | Next.js 16, React 19, TypeScript |
+| `services/api` | HealthCore API (Milestone 7): `POST /knowledge/query` | FastAPI |
+| `data/pipelines/rag.py`, `data/process/rag.py`, `data/eval/` | RAG: search and answer, chunk and index, Recall@3 evaluation | Python, OpenAI, Qdrant |
+| `docs/company-knowledge-base/`, `docs/rag/` | The 4 policy documents, and the RAG design document | Markdown |
 
-`uis/backoffice` and the FastAPI app do not exist yet. Do **not** create a parallel frontend or API tree anywhere else (e.g. `/frontend`, `/backend`, `/api`, `/apps`, `/web`).
+Do **not** create a parallel frontend or API tree anywhere else (e.g. `/frontend`, `/backend`, `/api`, `/apps`, `/web`).
 
 ### All other folders (from the template's root README)
 
@@ -86,6 +92,7 @@ Each top-level folder has **one responsibility**. Read a folder's `README.md` be
 | `infra/` | Dockerfiles, deploy and cloud config, CI/CD |
 | `scripts/` | One-off helper scripts |
 | `internal/` | Internal developer CLIs and tools |
+| `tests/` | Python tests, run from the repo root (not in the template; see D7) |
 
 ### `.agents/` is NOT `/agents` or `/skills`
 - **`.agents/`** (`rules/`, `skills/`) = configuration that tells **coding agents** how to work in this repo.
@@ -110,7 +117,7 @@ The intended location comes from the template's "Where should I put this?" guide
 | Data pipeline feeding the dashboards | `data/pipelines/` → `data/process/` |
 | No-show prediction model (22% no-show KPI), claims denial risk (14% denial KPI) | Data and evaluation in `data/`; **where the model is served is not decided** |
 | HR chatbot, CEO natural-language assistant, AI documentation assistant | `agents/` |
-| Semantic search / RAG over technical and compliance docs | `agents/` + `data/` |
+| Semantic search / RAG over technical and compliance docs | `agents/` + `data/`. The patient coordinator policy RAG that exists today is in `data/` + `services/api` |
 | Shared domain types (e.g. patient, appointment, claim) | `packages/shared/` |
 
 ---
@@ -122,8 +129,10 @@ The intended location comes from the template's "Where should I put this?" guide
 | D1 | `BRIEFING.md` at the repo root is the **source of truth** for company context | Milestone instruction |
 | D2 | `CONTEXT.md` (and `CONTEXT.es.md`) is **left unchanged** as the template placeholder. Company context lives only in `BRIEFING.md` | The milestone instructions say to copy the briefing into `BRIEFING.md`; they take precedence over the template's `CONTEXT.md` note (developer decision, 2026-12-10) |
 | D3 | No app is created in the AI-driven Engineering milestone, only documented | Milestone: "does not ask you to create the apps" |
-| D4 | `services/` follows the root README: **one centralized FastAPI app** with modules per domain. The subfolder name (e.g. `api/`) is **Not decided** | The root README recommends it; `services/README.md` says "one subfolder per service", and the two are reconciled by putting that single app in one subfolder |
+| D4 | `services/` follows the root README: **one centralized FastAPI app** with modules per domain. The subfolder is **`services/api/`** (from Milestone 7) | The root README recommends it; `services/README.md` says "one subfolder per service", and the two are reconciled by putting that single app in one subfolder |
 | D5 | No real patient data (PHI) and no secrets in the repo; use synthetic or anonymized data only | HIPAA + UK GDPR (`projectbrief.md` §5); `data/raw/README.md` and `data/eval/README.md` |
+| D6 | `uis/backoffice` uses **Next.js** | Built that way in Milestone 7 |
+| D7 | Python tests live in a top-level `tests/` folder | Kept from Milestone 7 (developer approved, 2026-12-12) |
 
 ---
 
