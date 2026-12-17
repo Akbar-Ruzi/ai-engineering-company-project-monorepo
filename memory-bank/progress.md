@@ -19,11 +19,12 @@
 | Domain models and scripts (`uis/transversal-project`, Milestone 2) | ✅ Merged (PR #2) |
 | Talent Pipeline Tracker (`uis/talent-pipeline-tracker`, Milestone 3) | ✅ Merged (PR #3) |
 | Agent infrastructure (Milestone 4) | ✅ Merged (PR #1) |
-| RAG knowledge base (`services/api`, `uis/backoffice`, `data/`, `docs/`, `tests/`, Milestone 7) | ✅ Added: copied from its own repo |
+| RAG knowledge base (`services/api`, `uis/backoffice`, `data/`, `docs/`, `tests/`, Milestone 7) | ✅ Merged (PR #5) |
+| Supplier directory API (`services/api`, milestone 09) | 🚧 In progress: backend part first (models done; storage and `/suppliers` routes next) |
 | Agents, workflows for HealthCore | ⛔ None yet |
 
-**Current work:** bringing earlier milestones into this repo
-**Active branch:** `feature/rag-knowledge-base` → PR into `main` of the fork
+**Current work:** Supplier Directory, backend part only (the 6 `/suppliers` routes), needed by Securing the API before Milestone 5. Seeder, tests and the backoffice page come later.
+**Active branch:** `feature/supplier-directory` → PR into `main` of the fork
 
 ---
 
@@ -36,9 +37,11 @@
 - RAG knowledge base, copied unchanged from `4GeeksAcademy/RAG-Knowledge-Base` (commit `f573c6e`): coordinators ask a question in `uis/backoffice`, and `services/api` answers it from 4 policy documents. Design and evaluation: `docs/rag/rag-design.md`. Its commit history stays in that repo.
 - Root setup files from the same project: `pyproject.toml`, `uv.lock`, `docker-compose.yml`, `.env.example`, and `.gitignore` (ignores `.env`).
 - `BRIEFING.md` at the repo root: the full HealthCore company briefing, copied word for word. It is the source of truth for all business context.
+- `docs/suppliers/supplier-directory-briefing.md`: the supplier directory briefing, copied word for word (D8). Its business rules are summarised in `projectbrief.md` §7.
+- Supplier directory, started: `tinydb` added to `pyproject.toml`; `services/api/models.py` has the enums (10 categories, status, country, currency, compliance agreement) and `SupplierCreate` with the briefing's validation rules (D11). No routes yet.
 - `memory-bank/` with three files:
-  - `projectbrief.md`: company, core problem, the 7 departments with their KPIs and needs, business constraints, and goals.
-  - `techContext.md`: stack and tooling, what does not exist yet, the folder map, where each HealthCore need will live, decisions D1–D7, and technical constraints.
+  - `projectbrief.md`: company, core problem, the 7 departments with their KPIs and needs, business constraints, goals, and the supplier directory business rules (§7).
+  - `techContext.md`: stack and tooling, what does not exist yet, the folder map, where each HealthCore need will live, decisions D1–D11, and technical constraints.
   - `progress.md`: this file.
 - `AGENTS.md` at the repo root: session-start reads, the 7-step pre-commit workflow, protected paths, stop-and-ask rules, and pointers to `.agents/`.
 - `.agents/rules/monorepo-structure.md`: an always-active rule for where new code goes (folder table, no parallel trees, one subfolder + README per unit).
@@ -68,7 +71,16 @@ Bringing earlier milestones into this repo:
 
 - [x] Milestone 2 (PR #2) and Milestone 3 (PR #3)
 - [x] Milestone 1 (PR #4)
-- [ ] Milestone 7: Pull Request from `feature/rag-knowledge-base` into `main`
+- [x] Milestone 7 (PR #5)
+
+Supplier Directory, backend part (branch `feature/supplier-directory`):
+
+- [x] TinyDB dependency
+- [x] Enums and `SupplierCreate` (`services/api/models.py`)
+- [ ] `SupplierOut`, `RateUpdate`, `StatusUpdate`
+- [ ] `database.py` (shared TinyDB, D9)
+- [ ] The 6 `/suppliers` routes, including the soft delete (D10)
+- Later: the `uv run seed` seeder, tests, and the backoffice page
 
 ---
 
@@ -99,6 +111,8 @@ Newest first. One line per meaningful change.
 
 | Date | Change |
 |---|---|
+| 2026-12-16 | Started the Supplier Directory on `feature/supplier-directory`: added TinyDB, the supplier models, the supplier briefing in `docs/suppliers/` (D8), the supplier business rules (`projectbrief.md` §7), and decisions D8–D11 |
+| 2026-12-12 | Merged Milestone 7 (PR #5) into `main` |
 | 2026-12-12 | Copied the Milestone 7 RAG knowledge base into the repo; resolved Q2 (`services/api`, D4) and Q3 (Next.js, D6); added D7 (`tests/`) |
 | 2026-12-12 | Merged Milestone 1 (PR #4) into `main` |
 | 2026-12-12 | Copied the Milestone 1 public website into `uis/website`; updated the memory bank to match the repo (apps, dev container, checks) |

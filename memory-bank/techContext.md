@@ -34,6 +34,7 @@ Sources: `.devcontainer/devcontainer.json`, `pyproject.toml`, `docker-compose.ym
 | Shared types | `packages/shared/` → `@repo/shared-types` (`types/index.ts` only has placeholder types `Id` and `BaseEntity`) |
 | Frontend | Differs per app (see §3) |
 | Vector database | **Qdrant**, collection `healthcore_knowledge` |
+| Document storage | **TinyDB** (`tinydb` in `pyproject.toml`): one JSON file for the supplier directory, later shared with users (D9) |
 | Relational database | **Not decided** |
 
 ### What does NOT exist yet (do not assume it does)
@@ -71,9 +72,10 @@ Each top-level folder has **one responsibility**. Read a folder's `README.md` be
 | `uis/transversal-project` | Domain models and utility functions for claims, no-shows, and CME (Milestone 2), with a browser test page | TypeScript, Vite |
 | `uis/talent-pipeline-tracker` | Recruitment pipeline app for People and Workforce (Milestone 3). Uses an external mock API set in `.env.local` | Next.js 16, React 19, TypeScript, Tailwind CSS 4 |
 | `uis/backoffice` | Internal app (Milestone 7): one page where coordinators ask the knowledge base a question | Next.js 16, React 19, TypeScript |
-| `services/api` | HealthCore API (Milestone 7): `POST /knowledge/query` | FastAPI |
+| `services/api` | HealthCore API (Milestone 7): `POST /knowledge/query`. Supplier directory in progress: `models.py` (enums, `SupplierCreate`) | FastAPI, Pydantic |
 | `data/pipelines/rag.py`, `data/process/rag.py`, `data/eval/` | RAG: search and answer, chunk and index, Recall@3 evaluation | Python, OpenAI, Qdrant |
 | `docs/company-knowledge-base/`, `docs/rag/` | The 4 policy documents, and the RAG design document | Markdown |
+| `docs/suppliers/` | The supplier directory briefing, copied word for word (D8) | Markdown |
 
 Do **not** create a parallel frontend or API tree anywhere else (e.g. `/frontend`, `/backend`, `/api`, `/apps`, `/web`).
 
@@ -119,6 +121,7 @@ The intended location comes from the template's "Where should I put this?" guide
 | HR chatbot, CEO natural-language assistant, AI documentation assistant | `agents/` |
 | Semantic search / RAG over technical and compliance docs | `agents/` + `data/`. The patient coordinator policy RAG that exists today is in `data/` + `services/api` |
 | Shared domain types (e.g. patient, appointment, claim) | `packages/shared/` |
+| Supplier directory (Diane Foster, Claire Whitfield; `projectbrief.md` §7) | API: `services/api/routers/suppliers.py`, `models.py`, `database.py`. Page: `uis/backoffice/app/suppliers/` |
 
 ---
 
@@ -133,6 +136,10 @@ The intended location comes from the template's "Where should I put this?" guide
 | D5 | No real patient data (PHI) and no secrets in the repo; use synthetic or anonymized data only | HIPAA + UK GDPR (`projectbrief.md` §5); `data/raw/README.md` and `data/eval/README.md` |
 | D6 | `uis/backoffice` uses **Next.js** | Built that way in Milestone 7 |
 | D7 | Python tests live in a top-level `tests/` folder | Kept from Milestone 7 (developer approved, 2026-12-12) |
+| D8 | The supplier briefing lives in `docs/suppliers/supplier-directory-briefing.md`, copied word for word. It is the source of truth for supplier business rules (`projectbrief.md` §7) | `BRIEFING.md` is protected and covers only the company; `docs/` already exists, so no new top-level folder (developer approved, 2026-12-16) |
+| D9 | **One shared TinyDB file**, path from the `TINYDB_PATH` env var (a file under `services/api/`), opened only in `services/api/database.py`. Suppliers in the `suppliers` table; Securing the API adds `users` (and `profiles`) to the same file. The file is git-ignored | Avoids a second database client; keeps changing data and, later, user data out of git (developer approved, 2026-12-16) |
+| D10 | **Soft delete:** `DELETE /suppliers/{id}` sets `status = "suspended"` and keeps the record (200, or 404 for an unknown id). No extra `deleted` field | Briefing rule "Suspension, not deletion" (audit history) |
+| D11 | **Validation:** `updated_at` is set by the server on create, seed and every rate change (never by the client; unchanged by status changes); `contract_renewal_date` must be a real `YYYY-MM-DD` date, or null (else 422); `contact_email` is plain text (no `EmailStr`); the compliance-agreement rule is **not** validated by the API | Briefing rules + developer decisions (2026-12-16) |
 
 ---
 
