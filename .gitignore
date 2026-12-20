@@ -8,3 +8,6 @@ __pycache__/
 *.pyc
 .vscode
 plan.md
+
+# TinyDB data file: its data changes all the time and will hold user data
+services/api/data/
