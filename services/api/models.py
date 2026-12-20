@@ -1,7 +1,7 @@
 """Supplier directory: allowed values and data models."""
 
 import re
-from datetime import date
+from datetime import date, datetime
 from enum import Enum
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -47,7 +47,7 @@ class ComplianceAgreement(str, Enum):
 VALID_CATEGORIES = [c.value for c in Category]
 VALID_STATUSES = [s.value for s in Status]
 
-# Each country has one currency (used by the model validator in T4)
+# Each country has one currency (checked by SupplierCreate.currency_must_match_country)
 CURRENCY_BY_COUNTRY = {Country.USA: Currency.USD, Country.UK: Currency.GBP}
 
 DATE_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -66,7 +66,7 @@ class SupplierCreate(BaseModel):
     status: Status
     compliance_agreement: ComplianceAgreement | None = None
     contract_renewal_date: date | None = None
-    contact_email: str | None = None  # plain text on purpose (Q8)
+    contact_email: str | None = None  # plain text: the briefing sets no email format rule
     notes: str | None = None
 
     @field_validator("contract_renewal_date", mode="before")
@@ -85,3 +85,22 @@ class SupplierCreate(BaseModel):
         if self.currency != expected:
             raise ValueError(f"{self.country.value} suppliers must use {expected.value}")
         return self
+
+
+class SupplierOut(SupplierCreate):
+    """Response for every /suppliers route: the stored fields plus id and updated_at."""
+
+    id: int
+    updated_at: datetime  # set by the server on create and on every rate change; never null
+
+
+class RateUpdate(BaseModel):
+    """Body of PATCH /suppliers/{id}/rate."""
+
+    monthly_rate: float = Field(gt=0)
+
+
+class StatusUpdate(BaseModel):
+    """Body of PATCH /suppliers/{id}/status."""
+
+    status: Status
