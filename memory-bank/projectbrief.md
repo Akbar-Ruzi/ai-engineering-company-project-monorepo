@@ -121,4 +121,4 @@ Do not invent values for KPIs that the briefing does not give.
 
 **What Diane and Claire must be able to do** (the directory page): see all suppliers with category, monthly rate, compliance agreement and status; filter by country and by category; tell active from suspended at a glance; register a supplier from a form; update a monthly rate and see the change straight away; activate or suspend a supplier from each row.
 
-How these rules are implemented (validation, soft delete, storage) is in [`techContext.md`](./techContext.md) §5 (D8–D11).
+How these rules are implemented (validation, soft delete, storage) is in [`techContext.md`](./techContext.md) §1 (D8–D11).

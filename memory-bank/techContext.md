@@ -6,7 +6,25 @@
 
 ---
 
-## 1. Repository
+## 1. Decisions taken
+
+| # | Decision | Why |
+|---|---|---|
+| D1 | `BRIEFING.md` at the repo root is the **source of truth** for company context | Milestone instruction |
+| D2 | `CONTEXT.md` (and `CONTEXT.es.md`) is **left unchanged** as the template placeholder. Company context lives only in `BRIEFING.md` | The milestone instructions say to copy the briefing into `BRIEFING.md`; they take precedence over the template's `CONTEXT.md` note (developer decision, 2026-12-10) |
+| D3 | No app is created in the AI-driven Engineering milestone, only documented | Milestone: "does not ask you to create the apps" |
+| D4 | `services/` follows the root README: **one centralized FastAPI app** with modules per domain. The subfolder is **`services/api/`** (from Milestone 7) | The root README recommends it; `services/README.md` says "one subfolder per service", and the two are reconciled by putting that single app in one subfolder |
+| D5 | No real patient data (PHI) and no secrets in the repo; use synthetic or anonymized data only | HIPAA + UK GDPR (`projectbrief.md` §5); `data/raw/README.md` and `data/eval/README.md` |
+| D6 | `uis/backoffice` uses **Next.js** | Built that way in Milestone 7 |
+| D7 | Python tests live in a top-level `tests/` folder | Kept from Milestone 7 (developer approved, 2026-12-12) |
+| D8 | The supplier briefing lives in `docs/suppliers/supplier-directory-briefing.md`, copied word for word. It is the source of truth for supplier business rules (`projectbrief.md` §7) | `BRIEFING.md` is protected and covers only the company; `docs/` already exists, so no new top-level folder (developer approved, 2026-12-16) |
+| D9 | **One shared TinyDB file**, path from the `TINYDB_PATH` env var (a file under `services/api/`), opened only in `services/api/database.py`. Suppliers in the `suppliers` table; Securing the API adds `users` (and `profiles`) to the same file. The file is git-ignored | Avoids a second database client; keeps changing data and, later, user data out of git (developer approved, 2026-12-16) |
+| D10 | **Soft delete:** `DELETE /suppliers/{id}` sets `status = "suspended"` and keeps the record (200, or 404 for an unknown id). No extra `deleted` field | Briefing rule "Suspension, not deletion" (audit history) |
+| D11 | **Validation:** `updated_at` is set by the server on create, seed and every rate change (never by the client; unchanged by status changes); `contract_renewal_date` must be a real `YYYY-MM-DD` date, or null (else 422); `contact_email` is plain text (no `EmailStr`); the compliance-agreement rule is **not** validated by the API | Briefing rules + developer decisions (2026-12-16) |
+
+---
+
+## 2. Repository
 
 | Item | Value |
 |---|---|
@@ -18,7 +36,7 @@
 
 ---
 
-## 2. Stack and tooling (what exists today)
+## 3. Stack and tooling (what exists today)
 
 Sources: `.devcontainer/devcontainer.json`, `pyproject.toml`, `docker-compose.yml`, root `README.md`, and each app's `README.md` and `package.json`.
 
@@ -32,7 +50,7 @@ Sources: `.devcontainer/devcontainer.json`, `pyproject.toml`, `docker-compose.ym
 | Backend | **FastAPI** in `services/api/`, the single centralized app (D4) |
 | AI models | OpenAI: `gpt-4o-mini` (answers) and `text-embedding-3-small` (embeddings), set in `.env` (see `.env.example`) |
 | Shared types | `packages/shared/` → `@repo/shared-types` (`types/index.ts` only has placeholder types `Id` and `BaseEntity`) |
-| Frontend | Differs per app (see §3) |
+| Frontend | Differs per app (see §4) |
 | Vector database | **Qdrant**, collection `healthcore_knowledge` |
 | Document storage | **TinyDB** (`tinydb` in `pyproject.toml`): one JSON file for the supplier directory, later shared with users (D9) |
 | Relational database | **Not decided** |
@@ -51,7 +69,7 @@ Sources: `.devcontainer/devcontainer.json`, `pyproject.toml`, `docker-compose.ym
 
 ---
 
-## 3. Monorepo folder map
+## 4. Monorepo folder map
 
 Each top-level folder has **one responsibility**. Read a folder's `README.md` before adding anything to it.
 
@@ -72,7 +90,7 @@ Each top-level folder has **one responsibility**. Read a folder's `README.md` be
 | `uis/transversal-project` | Domain models and utility functions for claims, no-shows, and CME (Milestone 2), with a browser test page | TypeScript, Vite |
 | `uis/talent-pipeline-tracker` | Recruitment pipeline app for People and Workforce (Milestone 3). Uses an external mock API set in `.env.local` | Next.js 16, React 19, TypeScript, Tailwind CSS 4 |
 | `uis/backoffice` | Internal app (Milestone 7): one page where coordinators ask the knowledge base a question | Next.js 16, React 19, TypeScript |
-| `services/api` | HealthCore API (Milestone 7): `POST /knowledge/query`. Supplier directory in progress: `models.py` (enums, `SupplierCreate`) | FastAPI, Pydantic |
+| `services/api` | HealthCore API (Milestone 7): `POST /knowledge/query`. Supplier directory in progress: `models.py` (enums, request and response models) and `database.py` (shared TinyDB, D9) | FastAPI, Pydantic |
 | `data/pipelines/rag.py`, `data/process/rag.py`, `data/eval/` | RAG: search and answer, chunk and index, Recall@3 evaluation | Python, OpenAI, Qdrant |
 | `docs/company-knowledge-base/`, `docs/rag/` | The 4 policy documents, and the RAG design document | Markdown |
 | `docs/suppliers/` | The supplier directory briefing, copied word for word (D8) | Markdown |
@@ -103,7 +121,7 @@ They are different things. Never put coding-agent rules in `/agents` or `/skills
 
 ---
 
-## 4. Where HealthCore needs will live (cross-reference with `projectbrief.md`)
+## 5. Where HealthCore needs will live (cross-reference with `projectbrief.md`)
 
 The intended location comes from the template's "Where should I put this?" guide. The exact subfolder is decided when each feature starts.
 
@@ -125,27 +143,9 @@ The intended location comes from the template's "Where should I put this?" guide
 
 ---
 
-## 5. Decisions taken
-
-| # | Decision | Why |
-|---|---|---|
-| D1 | `BRIEFING.md` at the repo root is the **source of truth** for company context | Milestone instruction |
-| D2 | `CONTEXT.md` (and `CONTEXT.es.md`) is **left unchanged** as the template placeholder. Company context lives only in `BRIEFING.md` | The milestone instructions say to copy the briefing into `BRIEFING.md`; they take precedence over the template's `CONTEXT.md` note (developer decision, 2026-12-10) |
-| D3 | No app is created in the AI-driven Engineering milestone, only documented | Milestone: "does not ask you to create the apps" |
-| D4 | `services/` follows the root README: **one centralized FastAPI app** with modules per domain. The subfolder is **`services/api/`** (from Milestone 7) | The root README recommends it; `services/README.md` says "one subfolder per service", and the two are reconciled by putting that single app in one subfolder |
-| D5 | No real patient data (PHI) and no secrets in the repo; use synthetic or anonymized data only | HIPAA + UK GDPR (`projectbrief.md` §5); `data/raw/README.md` and `data/eval/README.md` |
-| D6 | `uis/backoffice` uses **Next.js** | Built that way in Milestone 7 |
-| D7 | Python tests live in a top-level `tests/` folder | Kept from Milestone 7 (developer approved, 2026-12-12) |
-| D8 | The supplier briefing lives in `docs/suppliers/supplier-directory-briefing.md`, copied word for word. It is the source of truth for supplier business rules (`projectbrief.md` §7) | `BRIEFING.md` is protected and covers only the company; `docs/` already exists, so no new top-level folder (developer approved, 2026-12-16) |
-| D9 | **One shared TinyDB file**, path from the `TINYDB_PATH` env var (a file under `services/api/`), opened only in `services/api/database.py`. Suppliers in the `suppliers` table; Securing the API adds `users` (and `profiles`) to the same file. The file is git-ignored | Avoids a second database client; keeps changing data and, later, user data out of git (developer approved, 2026-12-16) |
-| D10 | **Soft delete:** `DELETE /suppliers/{id}` sets `status = "suspended"` and keeps the record (200, or 404 for an unknown id). No extra `deleted` field | Briefing rule "Suspension, not deletion" (audit history) |
-| D11 | **Validation:** `updated_at` is set by the server on create, seed and every rate change (never by the client; unchanged by status changes); `contract_renewal_date` must be a real `YYYY-MM-DD` date, or null (else 422); `contact_email` is plain text (no `EmailStr`); the compliance-agreement rule is **not** validated by the API | Briefing rules + developer decisions (2026-12-16) |
-
----
-
 ## 6. Technical constraints
 
 1. **Regulated data:** anything that will touch patient data must be designed for **both** HIPAA (US) and UK GDPR (UK).
 2. **Two EHR platforms** (US and UK) that cannot talk to each other today. Integration work must handle both.
 3. **No shared data layer, telemetry, or centralised logging exists** at HealthCore today. Do not assume any existing internal system or API is available to call.
-4. **Only document or run what exists.** Do not reference tools, scripts, or commands that are not in the repo (see §2, "What does NOT exist yet").
+4. **Only document or run what exists.** Do not reference tools, scripts, or commands that are not in the repo (see §3, "What does NOT exist yet").
