@@ -5,7 +5,13 @@ from datetime import UTC, datetime
 from fastapi import APIRouter, HTTPException, status
 
 from services.api import database
-from services.api.models import Category, Country, SupplierCreate, SupplierOut
+from services.api.models import (
+    Category,
+    Country,
+    RateUpdate,
+    SupplierCreate,
+    SupplierOut,
+)
 
 router = APIRouter(prefix="/suppliers", tags=["suppliers"])
 
@@ -40,6 +46,18 @@ def list_suppliers(country: Country | None = None, category: Category | None = N
 def get_supplier(supplier_id: int) -> dict:
     """One supplier by id, suspended or not. 404 if the id doesn't exist."""
     supplier = database.get_supplier(supplier_id)
+    if supplier is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Supplier not found")
+    return supplier
+
+
+@router.patch("/{supplier_id}/rate", response_model=SupplierOut)
+def update_rate(supplier_id: int, body: RateUpdate) -> dict:
+    """Change the monthly rate. `updated_at` is renewed, because it records when the rate last changed."""
+    supplier = database.update_supplier(
+        supplier_id,
+        {"monthly_rate": body.monthly_rate, "updated_at": current_utc_timestamp()},
+    )
     if supplier is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Supplier not found")
     return supplier

@@ -90,7 +90,7 @@ Each top-level folder has **one responsibility**. Read a folder's `README.md` be
 | `uis/transversal-project` | Domain models and utility functions for claims, no-shows, and CME (Milestone 2), with a browser test page | TypeScript, Vite |
 | `uis/talent-pipeline-tracker` | Recruitment pipeline app for People and Workforce (Milestone 3). Uses an external mock API set in `.env.local` | Next.js 16, React 19, TypeScript, Tailwind CSS 4 |
 | `uis/backoffice` | Internal app (Milestone 7): one page where coordinators ask the knowledge base a question | Next.js 16, React 19, TypeScript |
-| `services/api` | HealthCore API (Milestone 7): `POST /knowledge/query`. Supplier directory in progress: `models.py` (enums, request and response models), `database.py` (shared TinyDB, D9) and `routers/suppliers.py` (create, list and get by id so far) | FastAPI, Pydantic |
+| `services/api` | HealthCore API (Milestone 7): `POST /knowledge/query`. Supplier directory in progress: `models.py` (enums, request and response models), `database.py` (shared TinyDB, D9) and `routers/suppliers.py` (create, list, get by id and rate change so far) | FastAPI, Pydantic |
 | `data/pipelines/rag.py`, `data/process/rag.py`, `data/eval/` | RAG: search and answer, chunk and index, Recall@3 evaluation | Python, OpenAI, Qdrant |
 | `docs/company-knowledge-base/`, `docs/rag/` | The 4 policy documents, and the RAG design document | Markdown |
 | `docs/suppliers/` | The supplier directory briefing, copied word for word (D8) | Markdown |
