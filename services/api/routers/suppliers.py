@@ -1,7 +1,5 @@
 """Supplier directory endpoints: list, create, update and suspend suppliers."""
 
-from datetime import UTC, datetime
-
 from fastapi import APIRouter, HTTPException, status
 
 from services.api import database
@@ -9,16 +7,13 @@ from services.api.models import (
     Category,
     Country,
     RateUpdate,
+    StatusUpdate,
     SupplierCreate,
     SupplierOut,
 )
+from services.api.utils import current_utc_timestamp
 
 router = APIRouter(prefix="/suppliers", tags=["suppliers"])
-
-
-def current_utc_timestamp() -> str:
-    """Current UTC time as text, because TinyDB stores plain JSON."""
-    return datetime.now(UTC).isoformat()
 
 
 @router.post("", response_model=SupplierOut, status_code=status.HTTP_201_CREATED)
@@ -58,6 +53,15 @@ def update_rate(supplier_id: int, body: RateUpdate) -> dict:
         supplier_id,
         {"monthly_rate": body.monthly_rate, "updated_at": current_utc_timestamp()},
     )
+    if supplier is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Supplier not found")
+    return supplier
+
+
+@router.patch("/{supplier_id}/status", response_model=SupplierOut)
+def update_status(supplier_id: int, body: StatusUpdate) -> dict:
+    """Set the status to active or suspended. `updated_at` stays the same: it only tracks rate changes."""
+    supplier = database.update_supplier(supplier_id, {"status": body.status.value})
     if supplier is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Supplier not found")
     return supplier
