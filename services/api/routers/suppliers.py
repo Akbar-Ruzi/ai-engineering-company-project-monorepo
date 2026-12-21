@@ -2,7 +2,7 @@
 
 from datetime import UTC, datetime
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, HTTPException, status
 
 from services.api import database
 from services.api.models import Category, Country, SupplierCreate, SupplierOut
@@ -34,3 +34,12 @@ def list_suppliers(country: Country | None = None, category: Category | None = N
         country=country.value if country else None,
         category=category.value if category else None,
     )
+
+
+@router.get("/{supplier_id}", response_model=SupplierOut)
+def get_supplier(supplier_id: int) -> dict:
+    """One supplier by id, suspended or not. 404 if the id doesn't exist."""
+    supplier = database.get_supplier(supplier_id)
+    if supplier is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Supplier not found")
+    return supplier

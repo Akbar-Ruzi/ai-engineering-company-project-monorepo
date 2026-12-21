@@ -32,7 +32,7 @@ When a question is answered, record the decision in `techContext.md` §1 and rem
 | Talent Pipeline Tracker (`uis/talent-pipeline-tracker`, Milestone 3) | ✅ Merged (PR #3) |
 | Agent infrastructure (Milestone 4) | ✅ Merged (PR #1) |
 | RAG knowledge base (`services/api`, `uis/backoffice`, `data/`, `docs/`, `tests/`, Milestone 7) | ✅ Merged (PR #5) |
-| Supplier directory API (`services/api`, milestone 09) | 🚧 In progress: backend part first (models, storage, `POST` and `GET /suppliers` done; 4 routes left) |
+| Supplier directory API (`services/api`, milestone 09) | 🚧 In progress: backend part first (models, storage and 3 routes done; 3 routes left) |
 | Agents, workflows for HealthCore | ⛔ None yet |
 
 **Current work:** Supplier Directory, backend part only (the 6 `/suppliers` routes), needed by Securing the API before Milestone 5. Seeder, tests and the backoffice page come later.
@@ -50,7 +50,7 @@ When a question is answered, record the decision in `techContext.md` §1 and rem
 - Root setup files from the same project: `pyproject.toml`, `uv.lock`, `docker-compose.yml`, `.env.example`, and `.gitignore` (ignores `.env`).
 - `BRIEFING.md` at the repo root: the full HealthCore company briefing, copied word for word. It is the source of truth for all business context.
 - `docs/suppliers/supplier-directory-briefing.md`: the supplier directory briefing, copied word for word (D8). Its business rules are summarised in `projectbrief.md` §7.
-- Supplier directory, started: `tinydb` added to `pyproject.toml`; `services/api/models.py` has the enums (10 categories, status, country, currency, compliance agreement) and `SupplierCreate` with the briefing's validation rules (D11), plus `SupplierOut` (adds `id`, `updated_at`), `RateUpdate` and `StatusUpdate`. `services/api/database.py` opens the shared TinyDB file (`TINYDB_PATH`, default `services/api/data/healthcore_db.json`, git-ignored) and has the supplier helpers (insert, list with filters, get, update, exists). `services/api/routers/suppliers.py` is connected in `main.py` and has `POST /suppliers` and `GET /suppliers` (filters: `country`, `category`).
+- Supplier directory, started: `tinydb` added to `pyproject.toml`; `services/api/models.py` has the enums (10 categories, status, country, currency, compliance agreement) and `SupplierCreate` with the briefing's validation rules (D11), plus `SupplierOut` (adds `id`, `updated_at`), `RateUpdate` and `StatusUpdate`. `services/api/database.py` opens the shared TinyDB file (`TINYDB_PATH`, default `services/api/data/healthcore_db.json`, git-ignored) and has the supplier helpers (insert, list with filters, get, update, exists). `services/api/routers/suppliers.py` is connected in `main.py` and has `POST /suppliers`, `GET /suppliers` (filters: `country`, `category`) and `GET /suppliers/{id}`.
 - `memory-bank/` with three files:
   - `projectbrief.md`: company, core problem, the 7 departments with their KPIs and needs, business constraints, goals, and the supplier directory business rules (§7).
   - `techContext.md`: stack and tooling, what does not exist yet, the folder map, where each HealthCore need will live, decisions D1–D11, and technical constraints.
@@ -91,7 +91,7 @@ Supplier Directory, backend part (branch `feature/supplier-directory`):
 - [x] Enums and `SupplierCreate` (`services/api/models.py`)
 - [x] `SupplierOut`, `RateUpdate`, `StatusUpdate`
 - [x] `database.py` (shared TinyDB, D9)
-- [ ] The 6 `/suppliers` routes, including the soft delete (D10): `POST` and `GET /suppliers` done, 4 left
+- [ ] The 6 `/suppliers` routes, including the soft delete (D10): `POST /suppliers`, `GET /suppliers` and `GET /suppliers/{id}` done, 3 left
 - Later: the `uv run seed` seeder, tests, and the backoffice page
 
 ---
