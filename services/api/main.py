@@ -3,16 +3,17 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from services.api.routers import knowledge
+from services.api.routers import knowledge, suppliers
 
 app = FastAPI(title="HealthCore API")
 
-# Let the query UI (served on localhost:3000) call this API from the browser.
+# Let the backoffice (served on localhost:3000) call this API from the browser.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:3000"],
-    allow_methods=["POST"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
     allow_headers=["Content-Type"],
 )
 
 app.include_router(knowledge.router)
+app.include_router(suppliers.router)
