@@ -21,7 +21,7 @@ Then, before the first edit, state in one or two sentences: the task, and the fi
 
 ## 2. Where things go
 
-Follow the folder map in [`memory-bank/techContext.md` §3](./memory-bank/techContext.md#3-monorepo-folder-map). In short:
+Follow the folder map in [`memory-bank/techContext.md` §4](./memory-bank/techContext.md#4-monorepo-folder-map). In short:
 
 | Path | What goes here |
 |---|---|
@@ -41,7 +41,7 @@ Run these steps **in order** before every commit. If a step fails, stop at step 
 1. **Confirm** you are on the task's feature branch, not `main`:
    `git branch --show-current`
 2. **Run** the configured formatter, linter, type checker, and tests for every app you changed.
-   *Today none are configured (see `techContext.md` §2). If none exist, write "no checks configured" in the commit message. Never invent a command.*
+   *Today none are configured (see `techContext.md` §3). If none exist, write "no checks configured" in the commit message. Never invent a command.*
 3. **Review** the scope of the change with `git status` and `git diff --stat`, and **confirm** every changed file belongs to the requested task. Stage files **by name**, never with `git add .`.
 4. **Verify** that no protected path (section 4) appears in `git diff --cached --name-only`, unless the developer explicitly confirmed that change.
 5. **Scan** the added lines for secrets and real patient data (PHI), as HIPAA and UK GDPR require. This must print nothing:
@@ -49,7 +49,7 @@ Run these steps **in order** before every commit. If a step fails, stop at step 
    git diff --cached | grep -iE '^\+.*((password|passwd|api[_-]?key|secret|token)[[:space:]]*[:=]|[0-9]{3}-[0-9]{2}-[0-9]{4}|(date of birth|dob|nhs number|mrn)[[:space:]]*[:=])'
    ```
    It catches credential assignments (a key, password, or token followed by a value), US SSN-format numbers, and date-of-birth / NHS-number / MRN fields. If it prints a line, remove the data, or confirm with the developer that it is a false positive.
-6. **Update** [`memory-bank/progress.md`](./memory-bank/progress.md) if behaviour, structure, or decisions changed (status table, change log, open questions). Record new decisions in `techContext.md` §5.
+6. **Update** [`memory-bank/progress.md`](./memory-bank/progress.md) if behaviour, structure, or decisions changed (status table, change log, open questions). Record new decisions in `techContext.md` §1.
 7. **Stop** if any step above failed: do not commit. Report which step failed and why to the developer.
 
 **Only commit or push when the developer asks you to.** Never open, merge, or close a Pull Request on your own.

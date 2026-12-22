@@ -6,7 +6,19 @@
 
 ---
 
-## 1. Current state (at a glance)
+## 1. Open questions (not decided yet)
+
+| # | Question | Where it matters |
+|---|---|---|
+| Q4 | Relational database | Backend milestone |
+| Q5 | Does the patient booking platform live in `uis/website` or a separate `uis/` portal? | When booking is built |
+| Q6 | Where the no-show and claims-denial models are served | When the models are built |
+
+When a question is answered, record the decision in `techContext.md` §1 and remove it here.
+
+---
+
+## 2. Current state (at a glance)
 
 | Area | Status |
 |---|---|
@@ -19,15 +31,16 @@
 | Domain models and scripts (`uis/transversal-project`, Milestone 2) | ✅ Merged (PR #2) |
 | Talent Pipeline Tracker (`uis/talent-pipeline-tracker`, Milestone 3) | ✅ Merged (PR #3) |
 | Agent infrastructure (Milestone 4) | ✅ Merged (PR #1) |
-| RAG knowledge base (`services/api`, `uis/backoffice`, `data/`, `docs/`, `tests/`, Milestone 7) | ✅ Added: copied from its own repo |
+| RAG knowledge base (`services/api`, `uis/backoffice`, `data/`, `docs/`, `tests/`, Milestone 7) | ✅ Merged (PR #5) |
+| Supplier directory API (`services/api`, milestone 09) | 🚧 In progress: backend part first (models, storage and the 6 `/suppliers` routes done; next: merge into `main`) |
 | Agents, workflows for HealthCore | ⛔ None yet |
 
-**Current work:** bringing earlier milestones into this repo
-**Active branch:** `feature/rag-knowledge-base` → PR into `main` of the fork
+**Current work:** Supplier Directory, backend part only (the 6 `/suppliers` routes), needed by Securing the API before Milestone 5. Seeder, tests and the backoffice page come later.
+**Active branch:** `feature/supplier-directory` → PR into `main` of the fork
 
 ---
 
-## 2. What is implemented today
+## 3. What is implemented today
 
 - The template monorepo structure (all top-level folders with their `README.md`), with the newer 4Geeks dev container (PRs #2 and #3).
 - `uis/website/`: the public website, copied unchanged from `Akbar-Ruzi/healthcore-public-website` (commit `029230c`). Its commit history stays in that repo.
@@ -36,9 +49,11 @@
 - RAG knowledge base, copied unchanged from `4GeeksAcademy/RAG-Knowledge-Base` (commit `f573c6e`): coordinators ask a question in `uis/backoffice`, and `services/api` answers it from 4 policy documents. Design and evaluation: `docs/rag/rag-design.md`. Its commit history stays in that repo.
 - Root setup files from the same project: `pyproject.toml`, `uv.lock`, `docker-compose.yml`, `.env.example`, and `.gitignore` (ignores `.env`).
 - `BRIEFING.md` at the repo root: the full HealthCore company briefing, copied word for word. It is the source of truth for all business context.
+- `docs/suppliers/supplier-directory-briefing.md`: the supplier directory briefing, copied word for word (D8). Its business rules are summarised in `projectbrief.md` §7.
+- Supplier directory, started: `tinydb` added to `pyproject.toml`; `services/api/models.py` has the enums (10 categories, status, country, currency, compliance agreement) and `SupplierCreate` with the briefing's validation rules (D11), plus `SupplierOut` (adds `id`, `updated_at`), `RateUpdate` and `StatusUpdate`. `services/api/database.py` opens the shared TinyDB file (`TINYDB_PATH`, default `services/api/data/healthcore_db.json`, git-ignored) and has the supplier helpers (insert, list with filters, get, update, exists). `services/api/routers/suppliers.py` is connected in `main.py` and has `POST /suppliers`, `GET /suppliers` (filters: `country`, `category`) `GET /suppliers/{id}`, `PATCH /suppliers/{id}/rate` `PATCH /suppliers/{id}/status` and the soft `DELETE /suppliers/{id}` (suspends, never removes). `services/api/utils.py` holds `current_utc_timestamp`, shared with the future seeder.
 - `memory-bank/` with three files:
-  - `projectbrief.md`: company, core problem, the 7 departments with their KPIs and needs, business constraints, and goals.
-  - `techContext.md`: stack and tooling, what does not exist yet, the folder map, where each HealthCore need will live, decisions D1–D7, and technical constraints.
+  - `projectbrief.md`: company, core problem, the 7 departments with their KPIs and needs, business constraints, goals, and the supplier directory business rules (§7).
+  - `techContext.md`: stack and tooling, what does not exist yet, the folder map, where each HealthCore need will live, decisions D1–D11, and technical constraints.
   - `progress.md`: this file.
 - `AGENTS.md` at the repo root: session-start reads, the 7-step pre-commit workflow, protected paths, stop-and-ask rules, and pointers to `.agents/`.
 - `.agents/rules/monorepo-structure.md`: an always-active rule for where new code goes (folder table, no parallel trees, one subfolder + README per unit).
@@ -49,12 +64,12 @@ Each app runs on its own; see its `README.md`. For the knowledge base, see `docs
 **Known gaps:**
 
 - `services/api/` has no `README.md`, and `uis/backoffice/README.md` is still the default Next.js one.
-- `AGENTS.md` §3 step 2 still says no checks are configured, but they now exist (`techContext.md` §2).
+- `AGENTS.md` §3 step 2 still says no checks are configured, but they now exist (`techContext.md` §3).
 - `uis/website/README.md` mentions `REVIEW.md` and `tests/validation.test.mjs`, but neither file is in the source repo's commit.
 
 ---
 
-## 3. In progress
+## 4. In progress
 
 AI-driven Engineering milestone:
 
@@ -68,28 +83,25 @@ Bringing earlier milestones into this repo:
 
 - [x] Milestone 2 (PR #2) and Milestone 3 (PR #3)
 - [x] Milestone 1 (PR #4)
-- [ ] Milestone 7: Pull Request from `feature/rag-knowledge-base` into `main`
+- [x] Milestone 7 (PR #5)
+
+Supplier Directory, backend part (branch `feature/supplier-directory`):
+
+- [x] TinyDB dependency
+- [x] Enums and `SupplierCreate` (`services/api/models.py`)
+- [x] `SupplierOut`, `RateUpdate`, `StatusUpdate`
+- [x] `database.py` (shared TinyDB, D9)
+- [x] The 6 `/suppliers` routes, including the soft delete (D10)
+- Later: the `uv run seed` seeder, tests, and the backoffice page
 
 ---
 
-## 4. Next steps
+## 5. Next steps
 
 Only what the sources state. Do not plan features that are not asked for.
 
 - Upcoming course milestones, as listed in the template's root `README.md`: Web, Programming, Backend, Telemetry, RAG, Agents, Workflows, Real-time. Their order and scope come from each milestone's instructions.
-- Each future feature must trace back to a department need in `projectbrief.md` §3, and be placed according to `techContext.md` §4.
-
----
-
-## 5. Open questions (not decided yet)
-
-| # | Question | Where it matters |
-|---|---|---|
-| Q4 | Relational database | Backend milestone |
-| Q5 | Does the patient booking platform live in `uis/website` or a separate `uis/` portal? | When booking is built |
-| Q6 | Where the no-show and claims-denial models are served | When the models are built |
-
-When a question is answered, record the decision in `techContext.md` §5 and remove it here.
+- Each future feature must trace back to a department need in `projectbrief.md` §3, and be placed according to `techContext.md` §5.
 
 ---
 
@@ -99,6 +111,10 @@ Newest first. One line per meaningful change.
 
 | Date | Change |
 |---|---|
+| 2026-12-22 | Finished the 6 `/suppliers` routes (create, list with filters, get by id, rate, status, soft delete) and added `services/api/utils.py` |
+| 2026-12-20 | Moved decisions (`techContext.md`) and open questions (`progress.md`) to §1 so they are read first; updated section references in `AGENTS.md`, `.agents/rules/monorepo-structure.md` and `projectbrief.md` (developer approved) |
+| 2026-12-16 | Started the Supplier Directory on `feature/supplier-directory`: added TinyDB, the supplier models, the supplier briefing in `docs/suppliers/` (D8), the supplier business rules (`projectbrief.md` §7), and decisions D8–D11 |
+| 2026-12-12 | Merged Milestone 7 (PR #5) into `main` |
 | 2026-12-12 | Copied the Milestone 7 RAG knowledge base into the repo; resolved Q2 (`services/api`, D4) and Q3 (Next.js, D6); added D7 (`tests/`) |
 | 2026-12-12 | Merged Milestone 1 (PR #4) into `main` |
 | 2026-12-12 | Copied the Milestone 1 public website into `uis/website`; updated the memory bank to match the repo (apps, dev container, checks) |

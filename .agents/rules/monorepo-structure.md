@@ -3,7 +3,7 @@
 **Scope: always active.** Apply this rule to every task in this repository, whatever files it touches.
 
 **Why:** the HealthCore monorepo gives each top-level folder one responsibility. Code in the wrong place, or in a parallel folder tree, breaks that map for every future agent and developer.
-**Sources:** the template's root `README.md` ("Where should I put this?" and "How to start"), and the folder map in [`memory-bank/techContext.md`](../../memory-bank/techContext.md) §3–§4.
+**Sources:** the template's root `README.md` ("Where should I put this?" and "How to start"), and the folder map in [`memory-bank/techContext.md`](../../memory-bank/techContext.md) §4–§5.
 
 ---
 
@@ -57,7 +57,7 @@ Never put coding-agent rules or skills in `/agents` or `/skills`, and never put 
 
 ## 6. Record structural changes
 
-When you create a new app, service, or other unit (§4), **update** `memory-bank/progress.md` (status and change log). If you made a structural decision, such as naming the FastAPI subfolder (open question Q2), **record** it in `memory-bank/techContext.md` §5 in the same change.
+When you create a new app, service, or other unit (§4), **update** `memory-bank/progress.md` (status and change log). If you made a structural decision, such as naming the FastAPI subfolder (open question Q2), **record** it in `memory-bank/techContext.md` §1 in the same change.
 
 ---
 

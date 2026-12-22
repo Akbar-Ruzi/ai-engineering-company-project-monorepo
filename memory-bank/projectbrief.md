@@ -1,7 +1,7 @@
 # Project Brief: HealthCore
 
 > **Memory bank: business context.** Read this at the start of every session (see `AGENTS.md`).
-> **Source of truth:** [`BRIEFING.md`](../BRIEFING.md). Every fact and number here comes from it. If they disagree, `BRIEFING.md` wins: fix this file, never the briefing.
+> **Source of truth:** [`BRIEFING.md`](../BRIEFING.md). Every fact and number here comes from it, except §7, which comes from the supplier briefing [`docs/suppliers/supplier-directory-briefing.md`](../docs/suppliers/supplier-directory-briefing.md). If they disagree, the briefing wins: fix this file, never the briefing.
 > Technical context (stack, folders, decisions) lives in [`techContext.md`](./techContext.md). Current status lives in [`progress.md`](./progress.md).
 
 ---
@@ -102,3 +102,23 @@ Do not invent values for KPIs that the briefing does not give.
 
 - **HealthCore Digital (long term):** deliver the department needs listed in Section 3, step by step, across the course milestones.
 - **Current milestone (AI-driven Engineering):** set up the agent infrastructure (this memory bank, `AGENTS.md`, `.agents/rules/`, `.agents/skills/`) so AI coding agents can work in the monorepo safely and consistently **before** any product features are built. Status is tracked in [`progress.md`](./progress.md).
+
+---
+
+## 7. Supplier Directory (milestone 09: Lightweight Storage API)
+
+**Source:** [`docs/suppliers/supplier-directory-briefing.md`](../docs/suppliers/supplier-directory-briefing.md), copied word for word from the 4Geeks supplier briefing. The field list, the 10 valid categories, and the 15 seed suppliers are there; don't copy them here.
+
+**Who asked, and why.** Requested by **Diane Foster** (VP of People) and **Claire Whitfield** (Chief Compliance Officer); tech lead **James Osei** (CTO). Each department keeps its own supplier list in separate spreadsheets. Claire also needs to see every technology supplier, to check it has signed the required compliance agreement (**BAA** in the USA, **DPA** in the UK). The directory is one central registry for both needs.
+
+**Business rules:**
+
+1. **Currency by country:** USA → `USD`, UK → `GBP`. The API rejects any other combination.
+2. **Compliance agreement:** optional, but suppliers in `clinical_software`, `it_infrastructure`, `patient_communication` or `billing_and_coding_software` *should* have one recorded. This is the responsibility of whoever registers the supplier, **not** an API validation.
+3. **Rate traceability:** every change to `monthly_rate` records `updated_at`. Claire uses it in audits to show that cost changes are traceable.
+4. **Suspension, not deletion:** suppliers are never removed, only suspended. An audit may ask which suppliers were used in a given period.
+5. **Allowed values:** `monthly_rate` > 0; `status` is `active` or `suspended`; at least 1 category, each from the briefing's list of 10.
+
+**What Diane and Claire must be able to do** (the directory page): see all suppliers with category, monthly rate, compliance agreement and status; filter by country and by category; tell active from suspended at a glance; register a supplier from a form; update a monthly rate and see the change straight away; activate or suspend a supplier from each row.
+
+How these rules are implemented (validation, soft delete, storage) is in [`techContext.md`](./techContext.md) §1 (D8–D11).
