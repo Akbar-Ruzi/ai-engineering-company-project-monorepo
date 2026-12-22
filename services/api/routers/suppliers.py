@@ -7,6 +7,7 @@ from services.api.models import (
     Category,
     Country,
     RateUpdate,
+    Status,
     StatusUpdate,
     SupplierCreate,
     SupplierOut,
@@ -62,6 +63,20 @@ def update_rate(supplier_id: int, body: RateUpdate) -> dict:
 def update_status(supplier_id: int, body: StatusUpdate) -> dict:
     """Set the status to active or suspended. `updated_at` stays the same: it only tracks rate changes."""
     supplier = database.update_supplier(supplier_id, {"status": body.status.value})
+    if supplier is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Supplier not found")
+    return supplier
+
+
+@router.delete("/{supplier_id}", response_model=SupplierOut)
+def delete_supplier(supplier_id: int) -> dict:
+    """Soft delete: suspend the supplier instead of removing it.
+
+    Suppliers are never removed, so an audit can still see which suppliers were used
+    in the past. Every other field stays the same, `updated_at` included. Repeating the
+    call returns 200 again, and PATCH /suppliers/{id}/status can make the supplier active again.
+    """
+    supplier = database.update_supplier(supplier_id, {"status": Status.SUSPENDED.value})
     if supplier is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Supplier not found")
     return supplier
