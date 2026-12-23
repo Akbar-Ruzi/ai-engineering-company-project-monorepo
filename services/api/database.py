@@ -30,6 +30,7 @@ suppliers = db.table("suppliers")
 users = db.table("users")
 
 Supplier = Query()
+UserRecord = Query()
 
 
 def _with_id(doc: Document) -> dict:
@@ -76,3 +77,24 @@ def update_supplier(supplier_id: int, fields: dict) -> dict | None:
 def supplier_exists(name: str, country: str) -> bool:
     """True if a supplier with this name and country is already stored (seeder duplicate check)."""
     return suppliers.contains((Supplier.name == name) & (Supplier.country == country))
+
+
+# Users keep their own UUID in the `id` field, because other tables store it as
+# `user_uuid`. So these helpers don't use _with_id, which would replace it with
+# TinyDB's internal number.
+
+
+def insert_user(data: dict) -> dict:
+    """Store a new user record (it already contains its `id`) and return it."""
+    users.insert(data)
+    return data
+
+
+def find_user_by_email(email: str) -> dict | None:
+    """One user by email (already lowercased by the caller), or None."""
+    return users.get(UserRecord.email == email)
+
+
+def find_user_by_id(user_id: str) -> dict | None:
+    """One user by its UUID, or None."""
+    return users.get(UserRecord.id == user_id)
