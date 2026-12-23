@@ -3,7 +3,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from services.api.routers import knowledge, suppliers
+from services.api.routers import knowledge, suppliers, users
 
 app = FastAPI(title="HealthCore API")
 
@@ -17,3 +17,4 @@ app.add_middleware(
 
 app.include_router(knowledge.router)
 app.include_router(suppliers.router)
+app.include_router(users.router)
