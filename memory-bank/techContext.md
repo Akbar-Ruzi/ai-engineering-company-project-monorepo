@@ -24,6 +24,7 @@
 | D12 | **Users (Securing the API):** a user's `id` is a UUID string created by the app and stored in the record (not TinyDB's `doc_id`), so other tables can store it as `user_uuid`. Users stay in TinyDB only, also after Supabase is added. Emails are trimmed and lowercased, with a simple format check (no `EmailStr`, so no extra package). `POST /users` takes no `role`: every new user gets `user`. A duplicate email returns **409**. Passwords must be 1–72 bytes (bcrypt's limit) | 4Geeks README (TinyDB only, JWT carries the TinyDB user id, default role `user`) + developer decisions (2026-12-16 to 2026-12-23) |
 | D13 | **Password hashing:** `libpass` with bcrypt, imported as `from passlib.hash import bcrypt`. `bcrypt` is listed separately in `pyproject.toml`, because `libpass` 1.9.6 is only an alias for `passlib` and its `[bcrypt]` extra no longer installs bcrypt | 4Geeks README requires `libpass` with bcrypt; found while installing (2026-12-22) |
 | D14 | **Login is a form** (`OAuth2PasswordRequestForm`, email typed in the `username` field), so the **Authorize** button in `/docs` works. Needs `python-multipart` | Developer decision (2026-12-16) |
+| D15 | **Login tokens:** JWT signed with **HS256**, carrying `sub` (the TinyDB user id) and `exp`. `JWT_SECRET` and `ACCESS_TOKEN_EXPIRE_MINUTES` come from `.env`; if either is missing or invalid, token creation stops with a clear error. `POST /auth/login` answers **401** with the same message for an unknown email, a wrong password or a deactivated account | 4Geeks README (`python-jose`, user id in the token, configurable expiry, secret in `.env`); HS256 because one API both creates and checks its own tokens (2026-12-23) |
 
 ---
 
@@ -56,12 +57,12 @@ Sources: `.devcontainer/devcontainer.json`, `pyproject.toml`, `docker-compose.ym
 | Frontend | Differs per app (see §4) |
 | Vector database | **Qdrant**, collection `healthcore_knowledge` |
 | Document storage | **TinyDB** (`tinydb` in `pyproject.toml`): one JSON file shared by the `suppliers` and `users` tables (D9) |
-| Authentication (in progress) | `libpass` with `bcrypt` for password hashing (D13); `python-jose[cryptography]` for login tokens (JWT) and `python-multipart` for the form login (D14), both installed but not used yet. Settings in `.env`: `JWT_SECRET`, `ACCESS_TOKEN_EXPIRE_MINUTES` (see `.env.example`) |
+| Authentication (in progress) | `libpass` with `bcrypt` for password hashing (D13); `python-jose[cryptography]` for login tokens (JWT, HS256, D15) and `python-multipart` for the form login (D14). Settings in `.env`: `JWT_SECRET`, `ACCESS_TOKEN_EXPIRE_MINUTES` (see `.env.example`) |
 | Relational database | **Not decided** |
 
 ### What does NOT exist yet (do not assume it does)
 - No relational database.
-- No login yet: users can register (`POST /users`), but there is no login endpoint and no route is protected.
+- No protected routes yet: users can register (`POST /users`) and log in (`POST /auth/login`), but no route checks the token yet (`get_current_user` comes next).
 - No global scripts. Each app is run from its own folder; see its `README.md`.
 - No root `package.json`, and no workspace runner.
 - No Python formatter, linter, or type checker. Checks that do exist:
@@ -95,7 +96,7 @@ Each top-level folder has **one responsibility**. Read a folder's `README.md` be
 | `uis/transversal-project` | Domain models and utility functions for claims, no-shows, and CME (Milestone 2), with a browser test page | TypeScript, Vite |
 | `uis/talent-pipeline-tracker` | Recruitment pipeline app for People and Workforce (Milestone 3). Uses an external mock API set in `.env.local` | Next.js 16, React 19, TypeScript, Tailwind CSS 4 |
 | `uis/backoffice` | Internal app (Milestone 7): one page where coordinators ask the knowledge base a question | Next.js 16, React 19, TypeScript |
-| `services/api` | HealthCore API (Milestone 7): `POST /knowledge/query`. Supplier directory (backend merged, PR #6): `models.py` (enums, request and response models), `database.py` (shared TinyDB, D9), `routers/suppliers.py` (the 6 supplier routes, including the soft delete) and `utils.py` (shared helpers: the UTC timestamp for `updated_at`). Securing the API (in progress on `feature/auth-api`): `user_models.py` (`Role`, `User`, `UserCreate`, `UserRead`), `security.py` (password hashing), `user_service.py` (user rules: create, find by email or id), user helpers in `database.py`, and `routers/users.py` (`POST /users`) | FastAPI, Pydantic |
+| `services/api` | HealthCore API (Milestone 7): `POST /knowledge/query`. Supplier directory (backend merged, PR #6): `models.py` (enums, request and response models), `database.py` (shared TinyDB, D9), `routers/suppliers.py` (the 6 supplier routes, including the soft delete) and `utils.py` (shared helpers: the UTC timestamp for `updated_at`). Securing the API (in progress on `feature/auth-api`): `user_models.py` (`Role`, `User`, `UserCreate`, `UserRead`, `Token`), `security.py` (password hashing and login tokens), `user_service.py` (user rules: create, find by email or id, check a login), user helpers in `database.py`, `routers/users.py` (`POST /users`) and `routers/auth.py` (`POST /auth/login`) | FastAPI, Pydantic |
 | `data/pipelines/rag.py`, `data/process/rag.py`, `data/eval/` | RAG: search and answer, chunk and index, Recall@3 evaluation | Python, OpenAI, Qdrant |
 | `docs/company-knowledge-base/`, `docs/rag/` | The 4 policy documents, and the RAG design document | Markdown |
 | `docs/suppliers/` | The supplier directory briefing, copied word for word (D8) | Markdown |
@@ -145,7 +146,7 @@ The intended location comes from the template's "Where should I put this?" guide
 | Semantic search / RAG over technical and compliance docs | `agents/` + `data/`. The patient coordinator policy RAG that exists today is in `data/` + `services/api` |
 | Shared domain types (e.g. patient, appointment, claim) | `packages/shared/` |
 | Supplier directory (Diane Foster, Claire Whitfield; `projectbrief.md` §7) | API: `services/api/routers/suppliers.py`, `models.py`, `database.py`. Page: `uis/backoffice/app/suppliers/` |
-| Login and route protection (Securing the API) | `services/api/`: `routers/users.py`, `user_models.py`, `user_service.py`, `security.py`; users in the shared TinyDB file (D9, D12) |
+| Login and route protection (Securing the API) | `services/api/`: `routers/users.py`, `routers/auth.py`, `user_models.py`, `user_service.py`, `security.py`; users in the shared TinyDB file (D9, D12) |
 
 ---
 

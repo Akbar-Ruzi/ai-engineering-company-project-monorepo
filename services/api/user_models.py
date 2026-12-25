@@ -7,6 +7,7 @@ address) belong on a separate Profile, never on User.
 import re
 from datetime import datetime
 from enum import Enum
+from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -81,3 +82,14 @@ class UserRead(BaseModel):
     role: Role
     is_active: bool
     created_at: datetime
+
+
+class Token(BaseModel):
+    """Response of POST /auth/login: the signed token and how to send it.
+
+    `token_type` is always "bearer": the client sends the token back in the header
+    `Authorization: Bearer <access_token>`.
+    """
+
+    access_token: str
+    token_type: Literal["bearer"] = "bearer"
