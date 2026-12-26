@@ -63,7 +63,7 @@ Sources: `.devcontainer/devcontainer.json`, `pyproject.toml`, `docker-compose.ym
 | Relational database | **Supabase** (PostgreSQL) through **SQLModel**, for the inventory only (D17). Setting in `.env`: `DATABASE_URL` (see `.env.example`) |
 
 ### What does NOT exist yet (do not assume it does)
-- No tables in the relational database yet, only the connection (D17).
+- No migrations: `create_all` in `services/api/main.py` creates missing tables at startup, but never changes existing ones.
 - Only one protected route so far: `GET /auth/me` (D16). `POST /knowledge/query` and the `/suppliers` routes do not check the token yet; they are protected in the second part of Securing the API.
 - No global scripts. Each app is run from its own folder; see its `README.md`.
 - No root `package.json`, and no workspace runner.
