@@ -10,7 +10,7 @@ from sqlmodel import SQLModel
 # Not used by name here: importing the models registers their tables with SQLModel.
 from services.api import inventory_models  # noqa: F401
 from services.api.database import engine
-from services.api.routers import auth, knowledge, suppliers, users
+from services.api.routers import auth, inventory, knowledge, suppliers, users
 
 
 @asynccontextmanager
@@ -34,3 +34,4 @@ app.include_router(knowledge.router)
 app.include_router(suppliers.router)
 app.include_router(users.router)
 app.include_router(auth.router)
+app.include_router(inventory.router)
