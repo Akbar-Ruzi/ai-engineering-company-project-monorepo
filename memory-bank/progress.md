@@ -33,7 +33,7 @@ When a question is answered, record the decision in `techContext.md` §1 and rem
 | RAG knowledge base (`services/api`, `uis/backoffice`, `data/`, `docs/`, `tests/`, Milestone 7) | ✅ Merged (PR #5) |
 | Supplier directory API (`services/api`, milestone 09) | 🚧 Backend part merged (PR #6); seeder, tests and the backoffice page still to do |
 | Securing the API (`services/api`, login and route protection) | 🚧 First part merged (PR #8): register (`POST /users`), login (`POST /auth/login`) and the first protected route (`GET /auth/me`) work; the second part comes later |
-| Inventory management, backend (`services/api`, Milestone 5, first project) | 🚧 In progress: the three tables are created in Supabase when the API starts, the `/inventory` router requires login, and the request and response schemas are written; no endpoints yet |
+| Inventory management, backend (`services/api`, Milestone 5, first project) | 🚧 In progress: the three tables are created in Supabase when the API starts, the `/inventory` router requires login, and the request and response schemas and the stock calculation are written; no endpoints yet |
 | Inventory management, backoffice interface (`uis/backoffice`, Milestone 5, second project) | ⛔ Not started; comes after the backend is merged |
 | Agents, workflows for HealthCore | ⛔ None yet |
 
@@ -59,6 +59,7 @@ When a question is answered, record the decision in `techContext.md` §1 and rem
 - Inventory management, models: `services/api/inventory_models.py` has `MedicalSupply`, `SupplyDelivery` and `SupplyConsumption`. Stock is not a column; it will be calculated. `main.py` creates the missing tables when the API starts (`create_all`). It never changes a table that already exists.
 - Inventory management, router: `services/api/routers/inventory.py` (prefix `/inventory`) is connected in `main.py`. The login check (`get_current_user`, D16) is on the whole router. It has no endpoints yet.
 - Inventory management, schemas: `services/api/inventory_schemas.py` checks the data sent to the API (allowed categories, units, countries and consumption types, clinic 1–12, quantity above 0) and defines the responses, including `current_stock`. The endpoints will use them.
+- Inventory management, stock: `services/api/inventory_service.py` calculates stock as deliveries minus consumptions, in two separate queries: `get_stock` for one supply, `get_stock_by_supply` for all. A supply with no orders has 0.
 - `memory-bank/` with three files:
   - `projectbrief.md`: company, core problem, the 7 departments with their KPIs and needs, business constraints, goals, and the supplier directory business rules (§7).
   - `techContext.md`: stack and tooling, what does not exist yet, the folder map, where each HealthCore need will live, decisions D1–D17, and technical constraints.
@@ -121,6 +122,7 @@ Inventory management, Milestone 5, backend (branch `feature/backend-inventory-ma
 - [x] Create the three tables at startup
 - [x] The `/inventory` router, with login required
 - [x] Request and response schemas
+- [x] Stock calculation
 - [ ] The 6 `/inventory` endpoints
 - [ ] Seed data and checks
 - [ ] Pull Request into `main`
@@ -142,6 +144,7 @@ Newest first. One line per meaningful change.
 
 | Date | Change |
 |---|---|
+| 2026-12-26 | Inventory management: added the stock calculation (`services/api/inventory_service.py`) |
 | 2026-12-26 | Inventory management: added the request and response schemas (`services/api/inventory_schemas.py`) |
 | 2026-12-26 | Inventory management: added the `/inventory` router with login required on every route (`routers/inventory.py`) |
 | 2026-12-26 | Inventory management: the API creates the three tables in Supabase at startup (`main.py`) |
