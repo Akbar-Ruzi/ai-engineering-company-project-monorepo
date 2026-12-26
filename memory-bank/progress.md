@@ -33,10 +33,11 @@ When a question is answered, record the decision in `techContext.md` §1 and rem
 | Agent infrastructure (Milestone 4) | ✅ Merged (PR #1) |
 | RAG knowledge base (`services/api`, `uis/backoffice`, `data/`, `docs/`, `tests/`, Milestone 7) | ✅ Merged (PR #5) |
 | Supplier directory API (`services/api`, milestone 09) | 🚧 Backend part merged (PR #6); seeder, tests and the backoffice page still to do |
+| Securing the API (`services/api`, login and route protection) | 🚧 First part done on `feature/securing-api`: register (`POST /users`), login (`POST /auth/login`) and the first protected route (`GET /auth/me`) work; next: the PR into `main` |
 | Agents, workflows for HealthCore | ⛔ None yet |
 
-**Current work:** Securing the API, next on `feature/auth-api` from the updated `main`. It protects the `/suppliers` routes and adds `users` to the shared TinyDB file (D9). The Supplier Directory backend is merged (PR #6); its seeder, tests and backoffice page come later.
-**Active branch:** none yet; `feature/auth-api` is next
+**Current work:** Securing the API, first part: the login pieces Milestone 5 (inventory) needs. This part is merged into `main` before Milestone 5 starts. Profiles, the rest of user CRUD and protecting the `/suppliers` routes come in a second part later.
+**Active branch:** `feature/securing-api`
 
 ---
 
@@ -51,15 +52,16 @@ When a question is answered, record the decision in `techContext.md` §1 and rem
 - `BRIEFING.md` at the repo root: the full HealthCore company briefing, copied word for word. It is the source of truth for all business context.
 - `docs/suppliers/supplier-directory-briefing.md`: the supplier directory briefing, copied word for word (D8). Its business rules are summarised in `projectbrief.md` §7.
 - Supplier directory, backend part (merged in PR #6): `tinydb` added to `pyproject.toml`; `services/api/models.py` has the enums (10 categories, status, country, currency, compliance agreement) and `SupplierCreate` with the briefing's validation rules (D11), plus `SupplierOut` (adds `id`, `updated_at`), `RateUpdate` and `StatusUpdate`. `services/api/database.py` opens the shared TinyDB file (`TINYDB_PATH`, default `services/api/data/healthcore_db.json`, git-ignored) and has the supplier helpers (insert, list with filters, get, update, exists). `services/api/routers/suppliers.py` is connected in `main.py` and has `POST /suppliers`, `GET /suppliers` (filters: `country`, `category`), `GET /suppliers/{id}`, `PATCH /suppliers/{id}/rate`, `PATCH /suppliers/{id}/status` and the soft `DELETE /suppliers/{id}` (suspends, never removes). `services/api/utils.py` holds `current_utc_timestamp`, shared with the future seeder.
+- Securing the API, first part (on `feature/securing-api`, not merged yet): `python-jose[cryptography]`, `libpass[bcrypt]`, `bcrypt` and `python-multipart` added to `pyproject.toml` (D13, D14); `JWT_SECRET` and `ACCESS_TOKEN_EXPIRE_MINUTES` placeholders in `.env.example`. `services/api/user_models.py` has `Role` (`admin`, `manager`, `user`), the stored `User`, `UserCreate` (email and password, no role) and `UserRead` (never the hash). `services/api/security.py` hashes and checks passwords with bcrypt. `database.py` has a `users` table and user helpers that keep the UUID `id` (D12). `services/api/user_service.py` creates users (duplicate email blocked, password hashed, role `user`) and finds them by email or id. `services/api/routers/users.py` has `POST /users` (public; 201, 409 for a used email, 422 for invalid input), connected in `main.py`. `security.py` also creates login tokens (JWT, HS256, D15) with the user id as `sub` and an expiry from `.env`. `user_service.authenticate_user` checks a login, and `services/api/routers/auth.py` has `POST /auth/login` (a form with the email in `username`; returns `access_token` and `token_type`, or 401 with one message for every failure). `security.py` also checks tokens (`decode_access_token`), and `services/api/dependencies.py` has `get_current_user` (D16), used by `GET /auth/me` (returns the logged-in user without the hash; 401 without a valid token).
 - `memory-bank/` with three files:
   - `projectbrief.md`: company, core problem, the 7 departments with their KPIs and needs, business constraints, goals, and the supplier directory business rules (§7).
-  - `techContext.md`: stack and tooling, what does not exist yet, the folder map, where each HealthCore need will live, decisions D1–D11, and technical constraints.
+  - `techContext.md`: stack and tooling, what does not exist yet, the folder map, where each HealthCore need will live, decisions D1–D16, and technical constraints.
   - `progress.md`: this file.
 - `AGENTS.md` at the repo root: session-start reads, the 7-step pre-commit workflow, protected paths, stop-and-ask rules, and pointers to `.agents/`.
 - `.agents/rules/monorepo-structure.md`: an always-active rule for where new code goes (folder table, no parallel trees, one subfolder + README per unit).
 - `.agents/skills/pre-commit-delivery-check/SKILL.md`: runs the `AGENTS.md` §3 workflow on staged changes and reports pass/fail for 6 acceptance criteria (one objective, inputs I1–I6).
 
-Each app runs on its own; see its `README.md`. For the knowledge base, see `docs/rag/rag-design.md`. The API has no login.
+Each app runs on its own; see its `README.md`. For the knowledge base, see `docs/rag/rag-design.md`. Users can register and log in. Only `GET /auth/me` checks the token so far; the other routes are protected later (Securing the API, second part).
 
 **Known gaps:**
 
@@ -94,6 +96,17 @@ Supplier Directory, backend part (branch `feature/supplier-directory`, merged in
 - [x] The 6 `/suppliers` routes, including the soft delete (D10)
 - Later: the `uv run seed` seeder, tests, and the backoffice page
 
+Securing the API, first part (branch `feature/securing-api`):
+
+- [x] Packages and JWT environment variables
+- [x] User model, roles and password hashing
+- [x] User service and TinyDB user helpers
+- [x] `POST /users` (register)
+- [x] Login tokens (JWT) and `POST /auth/login`
+- [x] `get_current_user` and `GET /auth/me`
+- [ ] Pull Request into `main`, then Milestone 5
+- Later (second part): profiles, the rest of user CRUD, and protecting at least 5 existing routes (the `/suppliers` routes). Automated tests for the auth routes are optional and not planned yet (not required by the 4Geeks README)
+
 ---
 
 ## 5. Next steps
@@ -111,6 +124,10 @@ Newest first. One line per meaningful change.
 
 | Date | Change |
 |---|---|
+| 2026-12-26 | Renamed the branch `feature/auth-api` to `feature/securing-api`, so it matches the project folder like the other projects |
+| 2026-12-25 | Securing the API: added `get_current_user` (`dependencies.py`) and the protected `GET /auth/me`; recorded decision D16 |
+| 2026-12-23 | Securing the API: added login tokens (JWT) and `POST /auth/login`; recorded decision D15 |
+| 2026-12-23 | Securing the API: added the user model, password hashing, the user service and `POST /users` on `feature/auth-api`; recorded decisions D12–D14 |
 | 2026-12-22 | Merged the Supplier Directory backend part (PR #6) into `main` |
 | 2026-12-22 | Finished the 6 `/suppliers` routes (create, list with filters, get by id, rate, status, soft delete) and added `services/api/utils.py` |
 | 2026-12-20 | Moved decisions (`techContext.md`) and open questions (`progress.md`) to §1 so they are read first; updated section references in `AGENTS.md`, `.agents/rules/monorepo-structure.md` and `projectbrief.md` (developer approved) |
