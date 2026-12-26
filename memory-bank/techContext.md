@@ -26,6 +26,7 @@
 | D14 | **Login is a form** (`OAuth2PasswordRequestForm`, email typed in the `username` field), so the **Authorize** button in `/docs` works. Needs `python-multipart` | Developer decision (2026-12-16) |
 | D15 | **Login tokens:** JWT signed with **HS256**, carrying `sub` (the TinyDB user id) and `exp`. `JWT_SECRET` and `ACCESS_TOKEN_EXPIRE_MINUTES` come from `.env`; if either is missing or invalid, token creation stops with a clear error. `POST /auth/login` answers **401** with the same message for an unknown email, a wrong password or a deactivated account | 4Geeks README (`python-jose`, user id in the token, configurable expiry, secret in `.env`); HS256 because one API both creates and checks its own tokens (2026-12-23) |
 | D16 | **Route protection:** a route is protected with `Depends(get_current_user)` from `services/api/dependencies.py`. It reads the `Authorization: Bearer` header (`OAuth2PasswordBearer`, `tokenUrl="auth/login"`), checks the signature, the expiry and that `sub` and `exp` are present, and loads the user. No header gives **401** `Not authenticated`; every other failure (bad, expired or forged token, unknown or deactivated user) gives the same **401** `Could not validate credentials`. It is not in `security.py` because it needs `user_service`, which already imports `security.py` (a circular import) | 4Geeks README (protected routes, 401 without a valid token); file placement found while building it (2026-12-25) |
+| D17 | **Relational database:** Supabase (PostgreSQL) through **SQLModel**, for the inventory only. The connection string comes from `DATABASE_URL` in `.env`; the API does not start without it. `services/api/database.py` holds one engine and `get_db` (one session per request, injected with `Depends`). The driver is `psycopg2-binary`, named in the URL by the code, because SQLAlchemy 2.1 otherwise looks for `psycopg` 3 | Milestone 5 instructions (Supabase, SQLModel); driver detail found while installing (2026-12-26) |
 
 ---
 
@@ -59,10 +60,10 @@ Sources: `.devcontainer/devcontainer.json`, `pyproject.toml`, `docker-compose.ym
 | Vector database | **Qdrant**, collection `healthcore_knowledge` |
 | Document storage | **TinyDB** (`tinydb` in `pyproject.toml`): one JSON file shared by the `suppliers` and `users` tables (D9) |
 | Authentication (in progress) | `libpass` with `bcrypt` for password hashing (D13); `python-jose[cryptography]` for login tokens (JWT, HS256, D15) and `python-multipart` for the form login (D14). Settings in `.env`: `JWT_SECRET`, `ACCESS_TOKEN_EXPIRE_MINUTES` (see `.env.example`) |
-| Relational database | **Not decided** |
+| Relational database | **Supabase** (PostgreSQL) through **SQLModel**, for the inventory only (D17). Setting in `.env`: `DATABASE_URL` (see `.env.example`) |
 
 ### What does NOT exist yet (do not assume it does)
-- No relational database.
+- No tables in the relational database yet, only the connection (D17).
 - Only one protected route so far: `GET /auth/me` (D16). `POST /knowledge/query` and the `/suppliers` routes do not check the token yet; they are protected in the second part of Securing the API.
 - No global scripts. Each app is run from its own folder; see its `README.md`.
 - No root `package.json`, and no workspace runner.
@@ -97,7 +98,7 @@ Each top-level folder has **one responsibility**. Read a folder's `README.md` be
 | `uis/transversal-project` | Domain models and utility functions for claims, no-shows, and CME (Milestone 2), with a browser test page | TypeScript, Vite |
 | `uis/talent-pipeline-tracker` | Recruitment pipeline app for People and Workforce (Milestone 3). Uses an external mock API set in `.env.local` | Next.js 16, React 19, TypeScript, Tailwind CSS 4 |
 | `uis/backoffice` | Internal app (Milestone 7): one page where coordinators ask the knowledge base a question | Next.js 16, React 19, TypeScript |
-| `services/api` | HealthCore API (Milestone 7): `POST /knowledge/query`. Supplier directory (backend merged, PR #6): `models.py` (enums, request and response models), `database.py` (shared TinyDB, D9), `routers/suppliers.py` (the 6 supplier routes, including the soft delete) and `utils.py` (shared helpers: the UTC timestamp for `updated_at`). Securing the API (first part merged, PR #8): `user_models.py` (`Role`, `User`, `UserCreate`, `UserRead`, `Token`), `security.py` (password hashing, creating and checking login tokens), `dependencies.py` (`get_current_user`, D16), `user_service.py` (user rules: create, find by email or id, check a login), user helpers in `database.py`, `routers/users.py` (`POST /users`) and `routers/auth.py` (`POST /auth/login`, `GET /auth/me`) | FastAPI, Pydantic |
+| `services/api` | HealthCore API (Milestone 7): `POST /knowledge/query`. Supplier directory (backend merged, PR #6): `models.py` (enums, request and response models), `database.py` (shared TinyDB, D9, and the Supabase engine and `get_db`, D17), `routers/suppliers.py` (the 6 supplier routes, including the soft delete) and `utils.py` (shared helpers: the UTC timestamp for `updated_at`). Securing the API (first part merged, PR #8): `user_models.py` (`Role`, `User`, `UserCreate`, `UserRead`, `Token`), `security.py` (password hashing, creating and checking login tokens), `dependencies.py` (`get_current_user`, D16), `user_service.py` (user rules: create, find by email or id, check a login), user helpers in `database.py`, `routers/users.py` (`POST /users`) and `routers/auth.py` (`POST /auth/login`, `GET /auth/me`) | FastAPI, Pydantic |
 | `data/pipelines/rag.py`, `data/process/rag.py`, `data/eval/` | RAG: search and answer, chunk and index, Recall@3 evaluation | Python, OpenAI, Qdrant |
 | `docs/company-knowledge-base/`, `docs/rag/` | The 4 policy documents, and the RAG design document | Markdown |
 | `docs/suppliers/` | The supplier directory briefing, copied word for word (D8) | Markdown |

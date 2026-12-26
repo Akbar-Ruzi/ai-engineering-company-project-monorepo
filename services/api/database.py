@@ -1,6 +1,9 @@
-"""Shared TinyDB storage for the HealthCore API. The only module that talks to TinyDB.
+"""The two databases of the HealthCore API. The only module that connects to them.
 
-One JSON file holds every table: `suppliers`, `users` (login credentials), and
+- TinyDB (a local JSON file): suppliers and users.
+- Supabase (PostgreSQL, through SQLModel): the inventory.
+
+TinyDB: one JSON file holds every table: `suppliers`, `users` (login credentials), and
 `profiles` later. Its path comes from TINYDB_PATH; a relative path starts from
 the repo root, where the app is run.
 
@@ -8,14 +11,16 @@ Why one file: suppliers and users share a single database client instead of two.
 The file is git-ignored because its data changes all the time and holds user data
 (emails and password hashes).
 
-Users stay in TinyDB only, also after Supabase is added: other tables refer to a
-user by the TinyDB user id, stored as `user_uuid`.
+Users stay in TinyDB only. The inventory tables in Supabase refer to a user by the
+TinyDB user id, stored as `user_uuid`.
 """
 
 import os
+from collections.abc import Iterator
 from pathlib import Path
 
 from dotenv import load_dotenv
+from sqlmodel import Session, create_engine
 from tinydb import Query, TinyDB
 from tinydb.table import Document
 
@@ -31,6 +36,25 @@ users = db.table("users")
 
 Supplier = Query()
 UserRecord = Query()
+
+
+def _database_url() -> str:
+    """The Supabase connection string from .env, with the installed driver named in it."""
+    url = os.getenv("DATABASE_URL")
+    if not url:
+        raise RuntimeError("DATABASE_URL is not set. Add it to .env (see .env.example).")
+    # Without this, SQLAlchemy looks for a newer driver that is not installed.
+    return url.replace("postgresql://", "postgresql+psycopg2://", 1)
+
+
+# One engine for the whole app. pool_pre_ping replaces connections that Supabase has closed.
+engine = create_engine(_database_url(), pool_pre_ping=True)
+
+
+def get_db() -> Iterator[Session]:
+    """Give one request its own database session, and close it when the request ends."""
+    with Session(engine) as session:
+        yield session
 
 
 def _with_id(doc: Document) -> dict:
