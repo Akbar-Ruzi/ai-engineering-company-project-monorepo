@@ -12,7 +12,7 @@ import os
 from datetime import UTC, datetime, timedelta
 
 from dotenv import load_dotenv
-from jose import jwt
+from jose import JWTError, jwt
 from passlib.hash import bcrypt
 
 load_dotenv()
@@ -65,3 +65,23 @@ def create_access_token(user_id: str) -> str:
         "exp": datetime.now(UTC) + _token_lifetime(),
     }
     return jwt.encode(claims, _jwt_secret(), algorithm=JWT_ALGORITHM)
+
+
+def decode_access_token(token: str) -> str | None:
+    """Return the user id inside a valid token, otherwise None.
+
+    The token is rejected if its signature does not match JWT_SECRET, if it has
+    expired, or if `sub` or `exp` is missing. Only HS256 is accepted, so a token
+    cannot pick a weaker algorithm for itself.
+    """
+    try:
+        claims = jwt.decode(
+            token,
+            _jwt_secret(),
+            algorithms=[JWT_ALGORITHM],
+            options={"require_exp": True, "require_sub": True},
+        )
+    except JWTError:
+        return None
+    user_id = claims.get("sub")
+    return user_id if isinstance(user_id, str) and user_id else None

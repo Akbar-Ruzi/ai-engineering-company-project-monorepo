@@ -25,6 +25,7 @@
 | D13 | **Password hashing:** `libpass` with bcrypt, imported as `from passlib.hash import bcrypt`. `bcrypt` is listed separately in `pyproject.toml`, because `libpass` 1.9.6 is only an alias for `passlib` and its `[bcrypt]` extra no longer installs bcrypt | 4Geeks README requires `libpass` with bcrypt; found while installing (2026-12-22) |
 | D14 | **Login is a form** (`OAuth2PasswordRequestForm`, email typed in the `username` field), so the **Authorize** button in `/docs` works. Needs `python-multipart` | Developer decision (2026-12-16) |
 | D15 | **Login tokens:** JWT signed with **HS256**, carrying `sub` (the TinyDB user id) and `exp`. `JWT_SECRET` and `ACCESS_TOKEN_EXPIRE_MINUTES` come from `.env`; if either is missing or invalid, token creation stops with a clear error. `POST /auth/login` answers **401** with the same message for an unknown email, a wrong password or a deactivated account | 4Geeks README (`python-jose`, user id in the token, configurable expiry, secret in `.env`); HS256 because one API both creates and checks its own tokens (2026-12-23) |
+| D16 | **Route protection:** a route is protected with `Depends(get_current_user)` from `services/api/dependencies.py`. It reads the `Authorization: Bearer` header (`OAuth2PasswordBearer`, `tokenUrl="auth/login"`), checks the signature, the expiry and that `sub` and `exp` are present, and loads the user. No header gives **401** `Not authenticated`; every other failure (bad, expired or forged token, unknown or deactivated user) gives the same **401** `Could not validate credentials`. It is not in `security.py` because it needs `user_service`, which already imports `security.py` (a circular import) | 4Geeks README (protected routes, 401 without a valid token); file placement found while building it (2026-12-25) |
 
 ---
 
@@ -62,7 +63,7 @@ Sources: `.devcontainer/devcontainer.json`, `pyproject.toml`, `docker-compose.ym
 
 ### What does NOT exist yet (do not assume it does)
 - No relational database.
-- No protected routes yet: users can register (`POST /users`) and log in (`POST /auth/login`), but no route checks the token yet (`get_current_user` comes next).
+- Only one protected route so far: `GET /auth/me` (D16). `POST /knowledge/query` and the `/suppliers` routes do not check the token yet; they are protected in the second part of Securing the API.
 - No global scripts. Each app is run from its own folder; see its `README.md`.
 - No root `package.json`, and no workspace runner.
 - No Python formatter, linter, or type checker. Checks that do exist:
@@ -96,7 +97,7 @@ Each top-level folder has **one responsibility**. Read a folder's `README.md` be
 | `uis/transversal-project` | Domain models and utility functions for claims, no-shows, and CME (Milestone 2), with a browser test page | TypeScript, Vite |
 | `uis/talent-pipeline-tracker` | Recruitment pipeline app for People and Workforce (Milestone 3). Uses an external mock API set in `.env.local` | Next.js 16, React 19, TypeScript, Tailwind CSS 4 |
 | `uis/backoffice` | Internal app (Milestone 7): one page where coordinators ask the knowledge base a question | Next.js 16, React 19, TypeScript |
-| `services/api` | HealthCore API (Milestone 7): `POST /knowledge/query`. Supplier directory (backend merged, PR #6): `models.py` (enums, request and response models), `database.py` (shared TinyDB, D9), `routers/suppliers.py` (the 6 supplier routes, including the soft delete) and `utils.py` (shared helpers: the UTC timestamp for `updated_at`). Securing the API (in progress on `feature/auth-api`): `user_models.py` (`Role`, `User`, `UserCreate`, `UserRead`, `Token`), `security.py` (password hashing and login tokens), `user_service.py` (user rules: create, find by email or id, check a login), user helpers in `database.py`, `routers/users.py` (`POST /users`) and `routers/auth.py` (`POST /auth/login`) | FastAPI, Pydantic |
+| `services/api` | HealthCore API (Milestone 7): `POST /knowledge/query`. Supplier directory (backend merged, PR #6): `models.py` (enums, request and response models), `database.py` (shared TinyDB, D9), `routers/suppliers.py` (the 6 supplier routes, including the soft delete) and `utils.py` (shared helpers: the UTC timestamp for `updated_at`). Securing the API (in progress on `feature/auth-api`): `user_models.py` (`Role`, `User`, `UserCreate`, `UserRead`, `Token`), `security.py` (password hashing, creating and checking login tokens), `dependencies.py` (`get_current_user`, D16), `user_service.py` (user rules: create, find by email or id, check a login), user helpers in `database.py`, `routers/users.py` (`POST /users`) and `routers/auth.py` (`POST /auth/login`, `GET /auth/me`) | FastAPI, Pydantic |
 | `data/pipelines/rag.py`, `data/process/rag.py`, `data/eval/` | RAG: search and answer, chunk and index, Recall@3 evaluation | Python, OpenAI, Qdrant |
 | `docs/company-knowledge-base/`, `docs/rag/` | The 4 policy documents, and the RAG design document | Markdown |
 | `docs/suppliers/` | The supplier directory briefing, copied word for word (D8) | Markdown |
@@ -146,7 +147,7 @@ The intended location comes from the template's "Where should I put this?" guide
 | Semantic search / RAG over technical and compliance docs | `agents/` + `data/`. The patient coordinator policy RAG that exists today is in `data/` + `services/api` |
 | Shared domain types (e.g. patient, appointment, claim) | `packages/shared/` |
 | Supplier directory (Diane Foster, Claire Whitfield; `projectbrief.md` §7) | API: `services/api/routers/suppliers.py`, `models.py`, `database.py`. Page: `uis/backoffice/app/suppliers/` |
-| Login and route protection (Securing the API) | `services/api/`: `routers/users.py`, `routers/auth.py`, `user_models.py`, `user_service.py`, `security.py`; users in the shared TinyDB file (D9, D12) |
+| Login and route protection (Securing the API) | `services/api/`: `routers/users.py`, `routers/auth.py`, `user_models.py`, `user_service.py`, `security.py`, `dependencies.py`; users in the shared TinyDB file (D9, D12) |
 
 ---
 

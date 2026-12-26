@@ -1,4 +1,4 @@
-"""Auth endpoints. For now: log in and get a token."""
+"""Auth endpoints: log in to get a token, and see who the token belongs to."""
 
 from typing import Annotated
 
@@ -6,8 +6,9 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 
 from services.api import user_service
+from services.api.dependencies import get_current_user
 from services.api.security import create_access_token
-from services.api.user_models import Token
+from services.api.user_models import Token, User, UserRead
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -18,7 +19,7 @@ def login(form: Annotated[OAuth2PasswordRequestForm, Depends(OAuth2PasswordReque
 
     The login is a form, not JSON, because the Authorize button in /docs sends the
     login as a form. (The button itself appears once a protected route uses the
-    OAuth2PasswordBearer scheme in security.py.) The form calls the email field
+    OAuth2PasswordBearer scheme in dependencies.py.) The form calls the email field
     `username`, as the OAuth2 standard does: type your email there.
 
     401 with the same message for an unknown email, a wrong password or a deactivated
@@ -35,3 +36,13 @@ def login(form: Annotated[OAuth2PasswordRequestForm, Depends(OAuth2PasswordReque
     access_token = create_access_token(user.id)
     token = Token(access_token=access_token)
     return token
+
+
+@router.get("/me", response_model=UserRead)
+def read_me(user: Annotated[User, Depends(get_current_user)]) -> User:
+    """Return the logged-in user, without the password hash.
+
+    Needs a valid token in the "Authorization: Bearer <token>" header. With no token,
+    or a token that is invalid, expired or belongs to a deactivated account: 401.
+    """
+    return user
