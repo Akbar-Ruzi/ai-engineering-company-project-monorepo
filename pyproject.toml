@@ -7,10 +7,12 @@ dependencies = [
     "fastapi>=0.165.0",
     "libpass[bcrypt]>=1.9.6",
     "openai>=3.57.0",
+    "psycopg2-binary>=2.9.13",
     "python-dotenv>=1.2.4",
     "python-jose[cryptography]>=3.5.0",
     "python-multipart>=0.0.37",
     "qdrant-client>=1.20.0",
+    "sqlmodel>=0.0.52",
     "tinydb>=4.9.0",
     "uvicorn>=0.54.0",
 ]
