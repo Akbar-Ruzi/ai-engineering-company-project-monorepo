@@ -33,7 +33,7 @@ When a question is answered, record the decision in `techContext.md` §1 and rem
 | Agent infrastructure (Milestone 4) | ✅ Merged (PR #1) |
 | RAG knowledge base (`services/api`, `uis/backoffice`, `data/`, `docs/`, `tests/`, Milestone 7) | ✅ Merged (PR #5) |
 | Supplier directory API (`services/api`, milestone 09) | 🚧 Backend part merged (PR #6); seeder, tests and the backoffice page still to do |
-| Securing the API (`services/api`, login and route protection) | 🚧 First part in progress on `feature/auth-api`: register (`POST /users`), login (`POST /auth/login`) and the first protected route (`GET /auth/me`) work; next: optional tests, then the PR into `main` |
+| Securing the API (`services/api`, login and route protection) | 🚧 First part done on `feature/auth-api`: register (`POST /users`), login (`POST /auth/login`) and the first protected route (`GET /auth/me`) work; next: the PR into `main` |
 | Agents, workflows for HealthCore | ⛔ None yet |
 
 **Current work:** Securing the API, first part: the login pieces Milestone 5 (inventory) needs. This part is merged into `main` before Milestone 5 starts. Profiles, the rest of user CRUD and protecting the `/suppliers` routes come in a second part later.
@@ -105,7 +105,7 @@ Securing the API, first part (branch `feature/auth-api`):
 - [x] Login tokens (JWT) and `POST /auth/login`
 - [x] `get_current_user` and `GET /auth/me`
 - [ ] Pull Request into `main`, then Milestone 5
-- Later (second part): profiles, the rest of user CRUD, and protecting at least 5 existing routes (the `/suppliers` routes)
+- Later (second part): profiles, the rest of user CRUD, and protecting at least 5 existing routes (the `/suppliers` routes). Automated tests for the auth routes are optional and not planned yet (not required by the 4Geeks README)
 
 ---
 
