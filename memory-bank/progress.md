@@ -40,7 +40,7 @@ When a question is answered, record the decision in `techContext.md` §1 and rem
 
 **Current work:** Milestone 5, inventory management, backend project: medical supplies, deliveries and consumptions under `/inventory`, stored in Supabase (PostgreSQL). Users stay in TinyDB (D12), and every inventory route will use the existing login (D16).
 **Later:** the second part of Securing the API: profiles, the rest of user CRUD and protecting the `/suppliers` routes.
-**Active branch:** `feature/backend-inventory-management` (the backoffice project will use `feature/backoffice-inventory-management`)
+**Active branch:** `feature/backend-inventory-management`
 
 ---
 
@@ -135,7 +135,7 @@ Newest first. One line per meaningful change.
 
 | Date | Change |
 |---|---|
-| 2026-12-25 | Split Milestone 5 into two branches, one per project: renamed `feature/inventory-management` to `feature/backend-inventory-management`, and created `feature/backoffice-inventory-management` |
+| 2026-12-25 | Milestone 5 is two projects (backend, then backoffice), each with its own branch: renamed `feature/inventory-management` to `feature/backend-inventory-management`; the backoffice branch is created when that project starts |
 | 2026-12-25 | Started Milestone 5 (inventory management) on `feature/inventory-management` |
 | 2026-12-25 | Merged the first part of Securing the API (PR #8) into `main` |
 | 2026-12-26 | Renamed the branch `feature/auth-api` to `feature/securing-api`, so it matches the project folder like the other projects |
