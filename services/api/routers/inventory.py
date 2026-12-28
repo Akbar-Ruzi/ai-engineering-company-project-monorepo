@@ -15,7 +15,7 @@ from services.api.inventory.inventory_schemas import (
     SupplyDeliveryCreate,
     SupplyDeliveryRead,
 )
-from services.api.user_models import User
+from services.api.users.user_models import User
 
 # The login check is on the router, so no inventory route can be left open by mistake.
 router = APIRouter(

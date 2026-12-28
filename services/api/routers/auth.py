@@ -5,10 +5,11 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 
-from services.api import user_service
 from services.api.core.dependencies import get_current_user
 from services.api.core.security import create_access_token
-from services.api.user_models import Token, User, UserRead
+from services.api.users import user_service
+from services.api.users.user_models import User
+from services.api.users.user_schemas import Token, UserRead
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
