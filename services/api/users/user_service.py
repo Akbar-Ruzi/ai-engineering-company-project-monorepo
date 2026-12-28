@@ -6,7 +6,7 @@ There is no FastAPI code here, so the same rules work from routes, scripts and t
 
 from uuid import uuid4
 
-from services.api.core.security import hash_password, verify_password
+from services.api.core.security import hash_password
 from services.api.core.utils import current_utc_timestamp
 from services.api.users import user_repository
 from services.api.users.user_models import Role, User
@@ -53,17 +53,3 @@ def get_user_by_id(user_id: str) -> User | None:
     """Find a user by id. None if there is no such user."""
     record = user_repository.find_user_by_id(user_id)
     return User(**record) if record else None
-
-
-def authenticate_user(email: str, password: str) -> User | None:
-    """Return the user if the email and password are right, otherwise None.
-
-    An unknown email, a wrong password and a deactivated account all give None, so
-    the login route can answer with the same message and not reveal which emails exist.
-    """
-    user = get_user_by_email(email)
-    if user is None or not user.is_active:
-        return None
-    if not verify_password(password, user.hashed_password):
-        return None
-    return user
