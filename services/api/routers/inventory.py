@@ -5,11 +5,11 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Session
 
-from services.api import inventory_service
 from services.api.core.database import get_db
 from services.api.core.dependencies import get_current_user
-from services.api.inventory_models import MedicalSupply
-from services.api.inventory_schemas import (
+from services.api.inventory import inventory_service
+from services.api.inventory.inventory_models import MedicalSupply
+from services.api.inventory.inventory_schemas import (
     MedicalSupplyCreate,
     MedicalSupplyRead,
     SupplyDeliveryCreate,

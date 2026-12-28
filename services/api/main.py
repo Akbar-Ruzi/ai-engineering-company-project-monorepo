@@ -7,9 +7,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlmodel import SQLModel
 
-# Not used by name here: importing the models registers their tables with SQLModel.
-from services.api import inventory_models  # noqa: F401
 from services.api.core.database import engine
+
+# Not used by name here: importing the models registers their tables with SQLModel.
+from services.api.inventory import inventory_models  # noqa: F401
 from services.api.routers import auth, inventory, knowledge, suppliers, users
 
 
