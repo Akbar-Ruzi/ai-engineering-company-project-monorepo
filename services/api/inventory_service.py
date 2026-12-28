@@ -1,4 +1,4 @@
-"""Inventory rules: find and save supplies, and calculate stock (the only place that does).
+"""Inventory rules: supplies, deliveries, and calculating stock (the only place that does).
 
 Stock = everything delivered minus everything consumed. It is counted per supply for the
 whole company, not per clinic.
@@ -12,7 +12,7 @@ from services.api.inventory_models import (
     SupplyConsumption,
     SupplyDelivery,
 )
-from services.api.inventory_schemas import MedicalSupplyCreate
+from services.api.inventory_schemas import MedicalSupplyCreate, SupplyDeliveryCreate
 
 
 class DuplicateSkuError(Exception):
@@ -48,6 +48,17 @@ def create_supply(session: Session, data: MedicalSupplyCreate) -> MedicalSupply:
         raise DuplicateSkuError(data.sku) from error
     session.refresh(supply)
     return supply
+
+
+def create_delivery(
+    session: Session, data: SupplyDeliveryCreate, user_uuid: str
+) -> SupplyDelivery:
+    """Save a delivery, with the user who recorded it. The supply must exist."""
+    delivery = SupplyDelivery(**data.model_dump(mode="json"), user_uuid=user_uuid)
+    session.add(delivery)
+    session.commit()
+    session.refresh(delivery)
+    return delivery
 
 
 def _total_quantity_by_supply(

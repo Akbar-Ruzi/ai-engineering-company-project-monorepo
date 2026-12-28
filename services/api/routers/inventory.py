@@ -9,7 +9,13 @@ from services.api import inventory_service
 from services.api.database import get_db
 from services.api.dependencies import get_current_user
 from services.api.inventory_models import MedicalSupply
-from services.api.inventory_schemas import MedicalSupplyCreate, MedicalSupplyRead
+from services.api.inventory_schemas import (
+    MedicalSupplyCreate,
+    MedicalSupplyRead,
+    SupplyDeliveryCreate,
+    SupplyDeliveryRead,
+)
+from services.api.user_models import User
 
 # The login check is on the router, so no inventory route can be left open by mistake.
 router = APIRouter(
@@ -19,6 +25,17 @@ router = APIRouter(
 )
 
 DbSession = Annotated[Session, Depends(get_db)]
+CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+def _get_supply_or_404(session: Session, supply_id: int) -> MedicalSupply:
+    """Return the supply, or stop the request with 404 if the id does not exist."""
+    supply = inventory_service.get_supply(session, supply_id)
+    if supply is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Supply not found"
+        )
+    return supply
 
 
 def _supply_with_stock(supply: MedicalSupply, current_stock: int) -> MedicalSupplyRead:
@@ -54,9 +71,16 @@ def create_product(data: MedicalSupplyCreate, session: DbSession) -> MedicalSupp
 @router.get("/products/{supply_id}")
 def get_product(supply_id: int, session: DbSession) -> MedicalSupplyRead:
     """Return one supply with its current stock. 404 if the id does not exist."""
-    supply = inventory_service.get_supply(session, supply_id)
-    if supply is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Supply not found"
-        )
+    supply = _get_supply_or_404(session, supply_id)
     return _supply_with_stock(supply, inventory_service.get_stock(session, supply_id))
+
+
+@router.post("/orders/inbound", status_code=status.HTTP_201_CREATED)
+def create_inbound_order(
+    data: SupplyDeliveryCreate, session: DbSession, user: CurrentUser
+) -> SupplyDeliveryRead:
+    """Record a delivery, which raises the stock. 404 if the supply does not exist."""
+    _get_supply_or_404(session, data.supply_id)
+    # The user id comes from the login token, never from the request body.
+    delivery = inventory_service.create_delivery(session, data, user_uuid=user.id)
+    return SupplyDeliveryRead.model_validate(delivery)
