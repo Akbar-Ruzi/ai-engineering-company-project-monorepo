@@ -1,5 +1,7 @@
 """The two databases of the HealthCore API. The only module that connects to them.
 
+It holds connections only. The queries are in the repository file of each feature.
+
 - TinyDB (a local JSON file): suppliers and users.
 - Supabase (PostgreSQL, through SQLModel): the inventory.
 
@@ -18,17 +20,13 @@ TinyDB user id, stored as `user_uuid`.
 from collections.abc import Iterator
 
 from sqlmodel import Session, create_engine
-from tinydb import Query, TinyDB
-from tinydb.table import Document
+from tinydb import TinyDB
 
 from services.api.core.config import settings
 
 settings.tinydb_path.parent.mkdir(parents=True, exist_ok=True)
 
 db = TinyDB(settings.tinydb_path, indent=2)
-suppliers = db.table("suppliers")
-
-Supplier = Query()
 
 
 def _database_url() -> str:
@@ -46,49 +44,3 @@ def get_db() -> Iterator[Session]:
     """Give one request its own database session, and close it when the request ends."""
     with Session(engine) as session:
         yield session
-
-
-def _with_id(doc: Document) -> dict:
-    """TinyDB keeps the id outside the document: add it as `id`."""
-    return {"id": doc.doc_id, **doc}
-
-
-def insert_supplier(data: dict) -> dict:
-    """Store a new supplier and return it with its new id."""
-    doc_id = suppliers.insert(data)
-    return _with_id(suppliers.get(doc_id=doc_id))
-
-
-def list_suppliers(country: str | None = None, category: str | None = None) -> list[dict]:
-    """All suppliers, or only those matching the given country and/or category (AND)."""
-    condition = None
-    if country:
-        condition = Supplier.country == country
-    if category:
-        has_category = Supplier.categories.any([category])
-        condition = has_category if condition is None else condition & has_category
-    docs = suppliers.all() if condition is None else suppliers.search(condition)
-    return [_with_id(doc) for doc in docs]
-
-
-def get_supplier(supplier_id: int) -> dict | None:
-    """One supplier by id, or None if it doesn't exist."""
-    doc = suppliers.get(doc_id=supplier_id)
-    return _with_id(doc) if doc else None
-
-
-def update_supplier(supplier_id: int, fields: dict) -> dict | None:
-    """Change some fields and return the updated supplier, or None if it doesn't exist.
-
-    There is no delete helper on purpose: suppliers are never removed, only suspended,
-    so an audit can still see which suppliers were used in the past.
-    """
-    if not suppliers.contains(doc_id=supplier_id):
-        return None
-    suppliers.update(fields, doc_ids=[supplier_id])
-    return get_supplier(supplier_id)
-
-
-def supplier_exists(name: str, country: str) -> bool:
-    """True if a supplier with this name and country is already stored (seeder duplicate check)."""
-    return suppliers.contains((Supplier.name == name) & (Supplier.country == country))

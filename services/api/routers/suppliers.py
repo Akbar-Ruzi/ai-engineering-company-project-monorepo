@@ -2,13 +2,10 @@
 
 from fastapi import APIRouter, HTTPException, status
 
-from services.api.core import database
-from services.api.core.utils import current_utc_timestamp
-from services.api.models import (
-    Category,
-    Country,
+from services.api.suppliers import supplier_service
+from services.api.suppliers.supplier_models import Category, Country
+from services.api.suppliers.supplier_schemas import (
     RateUpdate,
-    Status,
     StatusUpdate,
     SupplierCreate,
     SupplierOut,
@@ -20,10 +17,7 @@ router = APIRouter(prefix="/suppliers", tags=["suppliers"])
 @router.post("", response_model=SupplierOut, status_code=status.HTTP_201_CREATED)
 def create_supplier(supplier: SupplierCreate) -> dict:
     """Add a supplier. The server sets `id` and `updated_at`; values sent by the client are ignored."""
-    # mode="json" turns enums and dates into plain text that TinyDB can save.
-    data = supplier.model_dump(mode="json")
-    data["updated_at"] = current_utc_timestamp()
-    return database.insert_supplier(data)
+    return supplier_service.create_supplier(supplier)
 
 
 @router.get("", response_model=list[SupplierOut])
@@ -32,16 +26,13 @@ def list_suppliers(country: Country | None = None, category: Category | None = N
 
     Using the enums as parameter types makes FastAPI reject unknown values with 422.
     """
-    return database.list_suppliers(
-        country=country.value if country else None,
-        category=category.value if category else None,
-    )
+    return supplier_service.list_suppliers(country, category)
 
 
 @router.get("/{supplier_id}", response_model=SupplierOut)
 def get_supplier(supplier_id: int) -> dict:
     """One supplier by id, suspended or not. 404 if the id doesn't exist."""
-    supplier = database.get_supplier(supplier_id)
+    supplier = supplier_service.get_supplier(supplier_id)
     if supplier is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Supplier not found")
     return supplier
@@ -50,10 +41,7 @@ def get_supplier(supplier_id: int) -> dict:
 @router.patch("/{supplier_id}/rate", response_model=SupplierOut)
 def update_rate(supplier_id: int, body: RateUpdate) -> dict:
     """Change the monthly rate. `updated_at` is renewed, because it records when the rate last changed."""
-    supplier = database.update_supplier(
-        supplier_id,
-        {"monthly_rate": body.monthly_rate, "updated_at": current_utc_timestamp()},
-    )
+    supplier = supplier_service.change_rate(supplier_id, body.monthly_rate)
     if supplier is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Supplier not found")
     return supplier
@@ -62,7 +50,7 @@ def update_rate(supplier_id: int, body: RateUpdate) -> dict:
 @router.patch("/{supplier_id}/status", response_model=SupplierOut)
 def update_status(supplier_id: int, body: StatusUpdate) -> dict:
     """Set the status to active or suspended. `updated_at` stays the same: it only tracks rate changes."""
-    supplier = database.update_supplier(supplier_id, {"status": body.status.value})
+    supplier = supplier_service.change_status(supplier_id, body.status)
     if supplier is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Supplier not found")
     return supplier
@@ -76,7 +64,7 @@ def delete_supplier(supplier_id: int) -> dict:
     in the past. Every other field stays the same, `updated_at` included. Repeating the
     call returns 200 again, and PATCH /suppliers/{id}/status can make the supplier active again.
     """
-    supplier = database.update_supplier(supplier_id, {"status": Status.SUSPENDED.value})
+    supplier = supplier_service.suspend_supplier(supplier_id)
     if supplier is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Supplier not found")
     return supplier

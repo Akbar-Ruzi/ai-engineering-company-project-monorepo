@@ -1,54 +1,18 @@
-"""Supplier directory: allowed values and data models."""
+"""Supplier request and response schemas: what the API accepts and what it returns."""
 
 import re
 from datetime import date, datetime
-from enum import Enum
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-
-class Category(str, Enum):
-    """Supplier categories, copied word for word from the supplier briefing."""
-
-    MEDICAL_SUPPLIES = "medical_supplies"
-    LABORATORY_SERVICES = "laboratory_services"
-    PHARMACEUTICAL = "pharmaceutical"
-    CLINICAL_SOFTWARE = "clinical_software"
-    IT_INFRASTRUCTURE = "it_infrastructure"
-    HR_AND_PAYROLL_SOFTWARE = "hr_and_payroll_software"
-    CLEANING_AND_FACILITIES = "cleaning_and_facilities"
-    PATIENT_COMMUNICATION = "patient_communication"
-    BILLING_AND_CODING_SOFTWARE = "billing_and_coding_software"
-    TRAINING_PLATFORMS = "training_platforms"
-
-
-class Status(str, Enum):
-    ACTIVE = "active"
-    SUSPENDED = "suspended"
-
-
-class Country(str, Enum):
-    USA = "USA"
-    UK = "UK"
-
-
-class Currency(str, Enum):
-    USD = "USD"
-    GBP = "GBP"
-
-
-class ComplianceAgreement(str, Enum):
-    BAA = "BAA"
-    DPA = "DPA"
-    BOTH = "both"
-
-
-# Plain lists, handy for checks and for the seeder
-VALID_CATEGORIES = [c.value for c in Category]
-VALID_STATUSES = [s.value for s in Status]
-
-# Each country has one currency (checked by SupplierCreate.currency_must_match_country)
-CURRENCY_BY_COUNTRY = {Country.USA: Currency.USD, Country.UK: Currency.GBP}
+from services.api.suppliers.supplier_models import (
+    CURRENCY_BY_COUNTRY,
+    Category,
+    ComplianceAgreement,
+    Country,
+    Currency,
+    Status,
+)
 
 DATE_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
