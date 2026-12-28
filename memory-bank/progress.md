@@ -31,9 +31,9 @@ When a question is answered, record the decision in `techContext.md` §1 and rem
 | Talent Pipeline Tracker (`uis/talent-pipeline-tracker`, Milestone 3) | ✅ Merged (PR #3) |
 | Agent infrastructure (Milestone 4) | ✅ Merged (PR #1) |
 | RAG knowledge base (`services/api`, `uis/backoffice`, `data/`, `docs/`, `tests/`, Milestone 7) | ✅ Merged (PR #5) |
-| Supplier directory API (`services/api`, milestone 09) | 🚧 Backend part merged (PR #6); seeder, tests and the backoffice page still to do |
+| Supplier directory API (`services/api`, milestone 09) | 🚧 Backend part merged (PR #6); seeder and the backoffice page still to do |
 | Securing the API (`services/api`, login and route protection) | 🚧 First part merged (PR #8): register (`POST /users`), login (`POST /auth/login`) and the first protected route (`GET /auth/me`) work; the second part comes later |
-| Inventory management, backend (`services/api`, Milestone 5, first project) | 🚧 In progress: the three tables are created in Supabase when the API starts, the `/inventory` router requires login, and the three product endpoints and the delivery endpoint work; consumptions and the order list are still to do |
+| Inventory management, backend (`services/api`, Milestone 5, first project) | 🚧 In progress: the three tables are created in Supabase when the API starts, the `/inventory` router requires login, and the three product endpoints and the delivery endpoint work; next, the code in `services/api` is reorganized into one folder per feature, then consumptions and the order list |
 | Inventory management, backoffice interface (`uis/backoffice`, Milestone 5, second project) | ⛔ Not started; comes after the backend is merged |
 | Agents, workflows for HealthCore | ⛔ None yet |
 
@@ -60,6 +60,7 @@ When a question is answered, record the decision in `techContext.md` §1 and rem
 - Inventory management, router: `services/api/routers/inventory.py` (prefix `/inventory`) is connected in `main.py`. The login check (`get_current_user`, D16) is on the whole router. It has `GET /inventory/products`, `POST /inventory/products` (201; 409 for a used sku) and `GET /inventory/products/{supply_id}` (404 for an unknown id), each returning `current_stock`. `POST /inventory/orders/inbound` records a delivery (201; 404 for an unknown supply) with the logged-in user's id as `user_uuid`.
 - Inventory management, schemas: `services/api/inventory_schemas.py` checks the data sent to the API (allowed categories, units, countries and consumption types, clinic 1–12, quantity above 0) and defines the responses, including `current_stock`. The product endpoints use them.
 - Inventory management, stock: `services/api/inventory_service.py` calculates stock as deliveries minus consumptions, in two separate queries: `get_stock` for one supply, `get_stock_by_supply` for all. A supply with no orders has 0.
+- API tests in `tests/api/`: they call only the API's addresses, so they keep working when files move. `tests/conftest.py` points the API at temporary databases, so tests never reach Supabase or the real users file.
 - `memory-bank/` with three files:
   - `projectbrief.md`: company, core problem, the 7 departments with their KPIs and needs, business constraints, goals, and the supplier directory business rules (§7).
   - `techContext.md`: stack and tooling, what does not exist yet, the folder map, where each HealthCore need will live, decisions D1–D17, and technical constraints.
@@ -101,7 +102,7 @@ Supplier Directory, backend part (branch `feature/supplier-directory`, merged in
 - [x] `SupplierOut`, `RateUpdate`, `StatusUpdate`
 - [x] `database.py` (shared TinyDB, D9)
 - [x] The 6 `/suppliers` routes, including the soft delete (D10)
-- Later: the `uv run seed` seeder, tests, and the backoffice page
+- Later: the `uv run seed` seeder and the backoffice page (tests added on 2026-12-27)
 
 Securing the API, first part (branch `feature/securing-api`, merged in PR #8):
 
@@ -112,7 +113,7 @@ Securing the API, first part (branch `feature/securing-api`, merged in PR #8):
 - [x] Login tokens (JWT) and `POST /auth/login`
 - [x] `get_current_user` and `GET /auth/me`
 - [x] Pull Request into `main` (PR #8)
-- Later (second part): profiles, the rest of user CRUD, and protecting at least 5 existing routes (the `/suppliers` routes). Automated tests for the auth routes are optional and not planned yet (not required by the 4Geeks README)
+- Later (second part): profiles, the rest of user CRUD, and protecting at least 5 existing routes (the `/suppliers` routes)
 
 Inventory management, Milestone 5, backend (branch `feature/backend-inventory-management`):
 
@@ -125,6 +126,8 @@ Inventory management, Milestone 5, backend (branch `feature/backend-inventory-ma
 - [x] Stock calculation
 - [x] The 3 product endpoints
 - [x] The delivery endpoint (inbound)
+- [x] Tests for the login, user, supplier and inventory endpoints (`tests/api/`)
+- [ ] Reorganize `services/api` into one folder per feature (RAG and knowledge code not included)
 - [ ] The consumption endpoint (outbound) and the order list
 - [ ] Seed data and checks
 - [ ] Pull Request into `main`
@@ -146,6 +149,7 @@ Newest first. One line per meaningful change.
 
 | Date | Change |
 |---|---|
+| 2026-12-27 | Added tests for the login, user, supplier and inventory endpoints (`tests/api/`), as a safety net before reorganizing `services/api` into one folder per feature |
 | 2026-12-27 | Inventory management: added `POST /inventory/orders/inbound` (deliveries) |
 | 2026-12-27 | Inventory management: added the three product endpoints (list, create, get by id) with calculated stock |
 | 2026-12-26 | Inventory management: added the stock calculation (`services/api/inventory_service.py`) |

@@ -68,7 +68,7 @@ Sources: `.devcontainer/devcontainer.json`, `pyproject.toml`, `docker-compose.ym
 - No global scripts. Each app is run from its own folder; see its `README.md`.
 - No root `package.json`, and no workspace runner.
 - No Python formatter, linter, or type checker. Checks that do exist:
-  - Python (repo root): `uv run pytest`. All external calls are mocked, so no Docker or API key is needed
+  - Python (repo root): `uv run pytest`. All external calls are mocked and the API tests use temporary databases, so no Docker, API key or `.env` is needed
   - `uis/backoffice`: `npm run lint`, `npx tsc --noEmit`, `npm run build`
   - `uis/talent-pipeline-tracker`: `npm run lint`, `npx tsc --noEmit`, `npm run build`
   - `uis/transversal-project`: `npm run typecheck`, `npm run format:check` (its `npm test` is only a placeholder that fails)

@@ -1,0 +1,116 @@
+"""The inventory endpoints: products and deliveries."""
+
+import pytest
+
+PRODUCTS = "/inventory/products"
+INBOUND = "/inventory/orders/inbound"
+
+
+def delivery(supply_id: int, **changes) -> dict:
+    body = {
+        "supply_id": supply_id,
+        "quantity": 20,
+        "vendor_name": "Test vendor",
+        "clinic_id": 1,
+    }
+    return body | changes
+
+
+@pytest.mark.parametrize(
+    ("method", "path"),
+    [
+        ("GET", PRODUCTS),
+        ("POST", PRODUCTS),
+        ("GET", f"{PRODUCTS}/1"),
+        ("POST", INBOUND),
+    ],
+)
+def test_every_endpoint_needs_a_login(client, method, path):
+    assert client.request(method, path).status_code == 401
+
+
+def test_a_new_supply_has_no_stock(client, account, new_supply):
+    supply = new_supply(current_stock=99)  # a stock sent by the client is ignored
+    assert supply["current_stock"] == 0
+    assert supply["country"] == "US"
+    response = client.get(f"{PRODUCTS}/{supply['id']}", headers=account["headers"])
+    assert response.status_code == 200
+    assert response.json() == supply
+
+
+def test_a_used_sku_is_409(client, account, new_supply):
+    supply = new_supply()
+    response = client.post(PRODUCTS, json=supply, headers=account["headers"])
+    assert response.status_code == 409
+    assert supply["sku"] in response.json()["detail"]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [{"category": "food"}, {"unit": "kg"}, {"country": "FR"}, {"name": " "}, {"sku": ""}],
+)
+def test_a_supply_with_wrong_data_is_422(client, account, change):
+    body = {
+        "name": "Test gloves",
+        "sku": "TEST-WRONG",
+        "category": "ppe",
+        "unit": "box",
+        "country": "US",
+    }
+    response = client.post(PRODUCTS, json=body | change, headers=account["headers"])
+    assert response.status_code == 422
+
+
+def test_unknown_supply_is_404(client, account):
+    headers = account["headers"]
+    assert client.get(f"{PRODUCTS}/999999", headers=headers).status_code == 404
+    response = client.post(INBOUND, json=delivery(999999), headers=headers)
+    assert response.status_code == 404
+
+
+def test_deliveries_raise_the_stock_of_their_supply_only(client, account, new_supply):
+    headers = account["headers"]
+    delivered, other = new_supply(), new_supply()
+    for quantity in (20, 5):
+        body = delivery(delivered["id"], quantity=quantity)
+        assert client.post(INBOUND, json=body, headers=headers).status_code == 201
+
+    one = client.get(f"{PRODUCTS}/{delivered['id']}", headers=headers).json()
+    assert one["current_stock"] == 25
+    products = client.get(PRODUCTS, headers=headers).json()
+    stock = {product["id"]: product["current_stock"] for product in products}
+    assert stock[delivered["id"]] == 25
+    assert stock[other["id"]] == 0
+
+
+def test_a_delivery_stores_the_logged_in_user(client, account, new_supply):
+    body = delivery(new_supply()["id"], user_uuid="someone-else")
+    response = client.post(INBOUND, json=body, headers=account["headers"])
+    assert response.status_code == 201
+    assert response.json()["user_uuid"] == account["id"]
+    assert response.json()["created_at"]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"quantity": 0},
+        {"quantity": -5},
+        {"clinic_id": 0},
+        {"clinic_id": 13},
+        {"vendor_name": " "},
+    ],
+)
+def test_a_delivery_with_wrong_data_is_422(client, account, new_supply, change):
+    supply_id = new_supply()["id"]
+    body = delivery(supply_id, **change)
+    response = client.post(INBOUND, json=body, headers=account["headers"])
+    assert response.status_code == 422
+    supply = client.get(f"{PRODUCTS}/{supply_id}", headers=account["headers"]).json()
+    assert supply["current_stock"] == 0
+
+
+@pytest.mark.parametrize("method", ["PUT", "PATCH", "DELETE"])
+def test_a_supply_cannot_be_edited(client, account, new_supply, method):
+    url = f"{PRODUCTS}/{new_supply()['id']}"
+    assert client.request(method, url, headers=account["headers"]).status_code == 405
