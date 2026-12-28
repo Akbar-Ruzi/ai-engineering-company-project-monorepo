@@ -33,7 +33,7 @@ When a question is answered, record the decision in `techContext.md` §1 and rem
 | RAG knowledge base (`services/api`, `uis/backoffice`, `data/`, `docs/`, `tests/`, Milestone 7) | ✅ Merged (PR #5) |
 | Supplier directory API (`services/api`, milestone 09) | 🚧 Backend part merged (PR #6); seeder and the backoffice page still to do |
 | Securing the API (`services/api`, login and route protection) | 🚧 First part merged (PR #8): register (`POST /users`), login (`POST /auth/login`) and the first protected route (`GET /auth/me`) work; the second part comes later |
-| Inventory management, backend (`services/api`, Milestone 5, first project) | 🚧 In progress: the three tables are created in Supabase when the API starts, the `/inventory` router requires login, and the three product endpoints and the delivery endpoint work; next, the code in `services/api` is reorganized into one folder per feature, then consumptions and the order list |
+| Inventory management, backend (`services/api`, Milestone 5, first project) | 🚧 In progress: the three tables are created in Supabase when the API starts, the `/inventory` router requires login, and the three product endpoints and the delivery endpoint work; consumptions and the order list are still to do. The code in `services/api` is organized in one folder per feature (D19) |
 | Inventory management, backoffice interface (`uis/backoffice`, Milestone 5, second project) | ⛔ Not started; comes after the backend is merged |
 | Agents, workflows for HealthCore | ⛔ None yet |
 
@@ -65,7 +65,7 @@ When a question is answered, record the decision in `techContext.md` §1 and rem
 - Settings: `services/api/core/config.py` reads and checks the API's settings from `.env` when the app starts, with `pydantic-settings` (D18).
 - `memory-bank/` with three files:
   - `projectbrief.md`: company, core problem, the 7 departments with their KPIs and needs, business constraints, goals, and the supplier directory business rules (§7).
-  - `techContext.md`: stack and tooling, what does not exist yet, the folder map, where each HealthCore need will live, decisions D1–D18, and technical constraints.
+  - `techContext.md`: stack and tooling, what does not exist yet, the folder map, where each HealthCore need will live, decisions D1–D19, and technical constraints.
   - `progress.md`: this file.
 - `AGENTS.md` at the repo root: session-start reads, the 7-step pre-commit workflow, protected paths, stop-and-ask rules, and pointers to `.agents/`.
 - `.agents/rules/monorepo-structure.md`: an always-active rule for where new code goes (folder table, no parallel trees, one subfolder + README per unit).
@@ -129,7 +129,7 @@ Inventory management, Milestone 5, backend (branch `feature/backend-inventory-ma
 - [x] The 3 product endpoints
 - [x] The delivery endpoint (inbound)
 - [x] Tests for the login, user, supplier and inventory endpoints (`tests/api/`)
-- [ ] Reorganize `services/api` into one folder per feature (RAG and knowledge code not included). Done so far: the shared code is in `core/`, `core/config.py` reads the settings, the inventory is in `inventory/`, the users are in `users/`, the login is in `auth/`, and the suppliers are in `suppliers/`. Still to do: a final check of the whole structure
+- [x] Reorganize `services/api` into one folder per feature (D19; RAG and knowledge code not included)
 - [ ] The consumption endpoint (outbound) and the order list
 - [ ] Seed data and checks
 - [ ] Pull Request into `main`
@@ -151,6 +151,7 @@ Newest first. One line per meaningful change.
 
 | Date | Change |
 |---|---|
+| 2026-12-27 | Finished reorganizing `services/api` into one folder per feature and recorded decision D19; the API description is identical to the one before |
 | 2026-12-27 | Moved the supplier code into `services/api/suppliers/`: the queries are in `supplier_repository.py` and the rules in `supplier_service.py`; `core/database.py` now holds connections only; no behaviour change |
 | 2026-12-27 | Created `services/api/auth/` with the login check and the `Token` response; `auth_models.py` and `auth_repository.py` are empty for now, because the login stores no data of its own; no behaviour change |
 | 2026-12-27 | Moved the user code into `services/api/users/`: request and response classes are now in `user_schemas.py` and the TinyDB user queries in `user_repository.py`; no behaviour change |
