@@ -6,10 +6,10 @@ There is no FastAPI code here, so the same rules work from routes, scripts and t
 
 from uuid import uuid4
 
-from services.api import database
-from services.api.security import hash_password, verify_password
+from services.api.core import database
+from services.api.core.security import hash_password, verify_password
+from services.api.core.utils import current_utc_timestamp
 from services.api.user_models import Role, User, UserCreate, normalize_email
-from services.api.utils import current_utc_timestamp
 
 
 class EmailAlreadyRegisteredError(Exception):

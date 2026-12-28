@@ -10,7 +10,7 @@ from typing import Annotated
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 
-from services.api.security import decode_access_token
+from services.api.core.security import decode_access_token
 from services.api.user_models import User
 from services.api.user_service import get_user_by_id
 

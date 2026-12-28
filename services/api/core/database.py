@@ -26,7 +26,8 @@ from tinydb.table import Document
 
 load_dotenv()
 
-DEFAULT_DB_PATH = Path(__file__).parent / "data" / "healthcore_db.json"
+# This file is in services/api/core/, and the data folder is in services/api/.
+DEFAULT_DB_PATH = Path(__file__).parent.parent / "data" / "healthcore_db.json"
 TINYDB_PATH = Path(os.getenv("TINYDB_PATH") or DEFAULT_DB_PATH)
 TINYDB_PATH.parent.mkdir(parents=True, exist_ok=True)
 

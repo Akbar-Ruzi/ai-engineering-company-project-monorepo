@@ -2,7 +2,8 @@
 
 from fastapi import APIRouter, HTTPException, status
 
-from services.api import database
+from services.api.core import database
+from services.api.core.utils import current_utc_timestamp
 from services.api.models import (
     Category,
     Country,
@@ -12,7 +13,6 @@ from services.api.models import (
     SupplierCreate,
     SupplierOut,
 )
-from services.api.utils import current_utc_timestamp
 
 router = APIRouter(prefix="/suppliers", tags=["suppliers"])
 
