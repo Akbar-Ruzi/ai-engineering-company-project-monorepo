@@ -61,9 +61,10 @@ When a question is answered, record the decision in `techContext.md` §1 and rem
 - Inventory management, schemas: `services/api/inventory_schemas.py` checks the data sent to the API (allowed categories, units, countries and consumption types, clinic 1–12, quantity above 0) and defines the responses, including `current_stock`. The product endpoints use them.
 - Inventory management, stock: `services/api/inventory_service.py` calculates stock as deliveries minus consumptions, in two separate queries: `get_stock` for one supply, `get_stock_by_supply` for all. A supply with no orders has 0.
 - API tests in `tests/api/`: they call only the API's addresses, so they keep working when files move. `tests/conftest.py` points the API at temporary databases, so tests never reach Supabase or the real users file.
+- Settings: `services/api/core/config.py` reads and checks the API's settings from `.env` when the app starts, with `pydantic-settings` (D18).
 - `memory-bank/` with three files:
   - `projectbrief.md`: company, core problem, the 7 departments with their KPIs and needs, business constraints, goals, and the supplier directory business rules (§7).
-  - `techContext.md`: stack and tooling, what does not exist yet, the folder map, where each HealthCore need will live, decisions D1–D17, and technical constraints.
+  - `techContext.md`: stack and tooling, what does not exist yet, the folder map, where each HealthCore need will live, decisions D1–D18, and technical constraints.
   - `progress.md`: this file.
 - `AGENTS.md` at the repo root: session-start reads, the 7-step pre-commit workflow, protected paths, stop-and-ask rules, and pointers to `.agents/`.
 - `.agents/rules/monorepo-structure.md`: an always-active rule for where new code goes (folder table, no parallel trees, one subfolder + README per unit).
@@ -127,7 +128,7 @@ Inventory management, Milestone 5, backend (branch `feature/backend-inventory-ma
 - [x] The 3 product endpoints
 - [x] The delivery endpoint (inbound)
 - [x] Tests for the login, user, supplier and inventory endpoints (`tests/api/`)
-- [ ] Reorganize `services/api` into one folder per feature (RAG and knowledge code not included). Done so far: the shared code is in `core/`
+- [ ] Reorganize `services/api` into one folder per feature (RAG and knowledge code not included). Done so far: the shared code is in `core/`, and `core/config.py` reads the settings
 - [ ] The consumption endpoint (outbound) and the order list
 - [ ] Seed data and checks
 - [ ] Pull Request into `main`
@@ -149,6 +150,7 @@ Newest first. One line per meaningful change.
 
 | Date | Change |
 |---|---|
+| 2026-12-27 | Added `services/api/core/config.py` and the `pydantic-settings` package; the API now checks all its settings at startup (D18) |
 | 2026-12-27 | Moved the shared API code (`database.py`, `dependencies.py`, `security.py`, `utils.py`) into `services/api/core/`, and added `__init__.py` files; no behaviour change |
 | 2026-12-27 | Added tests for the login, user, supplier and inventory endpoints (`tests/api/`), as a safety net before reorganizing `services/api` into one folder per feature |
 | 2026-12-27 | Inventory management: added `POST /inventory/orders/inbound` (deliveries) |

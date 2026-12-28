@@ -8,6 +8,7 @@ dependencies = [
     "libpass[bcrypt]>=1.9.6",
     "openai>=3.57.0",
     "psycopg2-binary>=2.9.13",
+    "pydantic-settings>=2.16.4",
     "python-dotenv>=1.2.4",
     "python-jose[cryptography]>=3.5.0",
     "python-multipart>=0.0.37",

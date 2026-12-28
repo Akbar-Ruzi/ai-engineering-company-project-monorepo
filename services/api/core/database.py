@@ -15,23 +15,17 @@ Users stay in TinyDB only. The inventory tables in Supabase refer to a user by t
 TinyDB user id, stored as `user_uuid`.
 """
 
-import os
 from collections.abc import Iterator
-from pathlib import Path
 
-from dotenv import load_dotenv
 from sqlmodel import Session, create_engine
 from tinydb import Query, TinyDB
 from tinydb.table import Document
 
-load_dotenv()
+from services.api.core.config import settings
 
-# This file is in services/api/core/, and the data folder is in services/api/.
-DEFAULT_DB_PATH = Path(__file__).parent.parent / "data" / "healthcore_db.json"
-TINYDB_PATH = Path(os.getenv("TINYDB_PATH") or DEFAULT_DB_PATH)
-TINYDB_PATH.parent.mkdir(parents=True, exist_ok=True)
+settings.tinydb_path.parent.mkdir(parents=True, exist_ok=True)
 
-db = TinyDB(TINYDB_PATH, indent=2)
+db = TinyDB(settings.tinydb_path, indent=2)
 suppliers = db.table("suppliers")
 users = db.table("users")
 
@@ -40,10 +34,8 @@ UserRecord = Query()
 
 
 def _database_url() -> str:
-    """The Supabase connection string from .env, with the installed driver named in it."""
-    url = os.getenv("DATABASE_URL")
-    if not url:
-        raise RuntimeError("DATABASE_URL is not set. Add it to .env (see .env.example).")
+    """The Supabase connection string, with the installed driver named in it."""
+    url = settings.database_url.get_secret_value()
     # Without this, SQLAlchemy looks for a newer driver that is not installed.
     return url.replace("postgresql://", "postgresql+psycopg2://", 1)
 
