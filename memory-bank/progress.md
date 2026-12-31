@@ -33,7 +33,7 @@ When a question is answered, record the decision in `techContext.md` §1 and rem
 | RAG knowledge base (`services/api`, `uis/backoffice`, `data/`, `docs/`, `tests/`, Milestone 7) | ✅ Merged (PR #5) |
 | Supplier directory API (`services/api`, milestone 09) | 🚧 Backend part merged (PR #6); seeder and the backoffice page still to do |
 | Securing the API (`services/api`, login and route protection) | 🚧 First part merged (PR #8): register (`POST /users`), login (`POST /auth/login`) and the first protected route (`GET /auth/me`) work; the second part comes later |
-| Inventory management, backend (`services/api`, Milestone 5, first project) | 🚧 In progress: the three tables are created in Supabase when the API starts, the `/inventory` router requires login, and the three product endpoints and the delivery endpoint work; consumptions and the order list are still to do. The code in `services/api` is organized in one folder per feature (D19) |
+| Inventory management, backend (`services/api`, Milestone 5, first project) | 🚧 In progress: the three tables are created in Supabase when the API starts, the `/inventory` router requires login, and the product, delivery and consumption endpoints work; the order list and the example data are still to do. The code in `services/api` is organized in one folder per feature (D19) |
 | Inventory management, backoffice interface (`uis/backoffice`, Milestone 5, second project) | ⛔ Not started; comes after the backend is merged |
 | Agents, workflows for HealthCore | ⛔ None yet |
 
@@ -57,7 +57,7 @@ When a question is answered, record the decision in `techContext.md` §1 and rem
 - Securing the API, first part (merged in PR #8): `python-jose[cryptography]`, `libpass[bcrypt]`, `bcrypt` and `python-multipart` added to `pyproject.toml` (D13, D14); `JWT_SECRET` and `ACCESS_TOKEN_EXPIRE_MINUTES` placeholders in `.env.example`. `services/api/users/user_models.py` has `Role` (`admin`, `manager`, `user`) and the stored `User`; `user_schemas.py` in the same folder has `UserCreate` (email and password, no role) and `UserRead` (never the hash). `services/api/core/security.py` hashes and checks passwords with bcrypt. `services/api/users/user_repository.py` has the `users` table and its queries, which keep the UUID `id` (D12). `services/api/users/user_service.py` creates users (duplicate email blocked, password hashed, role `user`) and finds them by email or id. `services/api/routers/users.py` has `POST /users` (public; 201, 409 for a used email, 422 for invalid input), connected in `main.py`. `core/security.py` also creates login tokens (JWT, HS256, D15) with the user id as `sub` and an expiry from `.env`. `services/api/auth/auth_service.py` checks a login (`authenticate_user`), and `services/api/routers/auth.py` has `POST /auth/login` (a form with the email in `username`; returns `access_token` and `token_type`, or 401 with one message for every failure). `core/security.py` also checks tokens (`decode_access_token`), and `services/api/core/dependencies.py` has `get_current_user` (D16), used by `GET /auth/me` (returns the logged-in user without the hash; 401 without a valid token).
 - Inventory management, database connection: `sqlmodel` and `psycopg2-binary` in `pyproject.toml`, and a `DATABASE_URL` placeholder in `.env.example`. `services/api/core/database.py` creates one engine for Supabase and `get_db`, which gives each request its own session (D17). The API now needs `DATABASE_URL` in `.env` to start.
 - Inventory management, models: `services/api/inventory/inventory_models.py` has `MedicalSupply`, `SupplyDelivery` and `SupplyConsumption`. Stock is not a column; it will be calculated. `main.py` creates the missing tables when the API starts (`create_all`). It never changes a table that already exists.
-- Inventory management, router: `services/api/routers/inventory.py` (prefix `/inventory`) is connected in `main.py`. The login check (`get_current_user`, D16) is on the whole router. It has `GET /inventory/products`, `POST /inventory/products` (201; 409 for a used sku) and `GET /inventory/products/{supply_id}` (404 for an unknown id), each returning `current_stock`. `POST /inventory/orders/inbound` records a delivery (201; 404 for an unknown supply) with the logged-in user's id as `user_uuid`.
+- Inventory management, router: `services/api/routers/inventory.py` (prefix `/inventory`) is connected in `main.py`. The login check (`get_current_user`, D16) is on the whole router. It has `GET /inventory/products`, `POST /inventory/products` (201; 409 for a used sku) and `GET /inventory/products/{supply_id}` (404 for an unknown id), each returning `current_stock`. `POST /inventory/orders/inbound` records a delivery (201; 404 for an unknown supply) with the logged-in user's id as `user_uuid`. `POST /inventory/orders/outbound` records a consumption the same way; if there is not enough stock it answers 400 and saves nothing. The supply row is locked during the check, so two requests cannot take the same stock.
 - Inventory management, schemas: `services/api/inventory/inventory_schemas.py` checks the data sent to the API (allowed categories, units, countries and consumption types, clinic 1–12, quantity above 0) and defines the responses, including `current_stock`. The product endpoints use them.
 - Inventory management, queries: `services/api/inventory/inventory_repository.py` holds the database queries; the service decides when to commit.
 - Inventory management, stock: `services/api/inventory/inventory_service.py` calculates stock as deliveries minus consumptions, in two separate queries: `get_stock` for one supply, `get_stock_by_supply` for all. A supply with no orders has 0.
@@ -130,7 +130,8 @@ Inventory management, Milestone 5, backend (branch `feature/backend-inventory-ma
 - [x] The delivery endpoint (inbound)
 - [x] Tests for the login, user, supplier and inventory endpoints (`tests/api/`)
 - [x] Reorganize `services/api` into one folder per feature (D19; RAG and knowledge code not included)
-- [ ] The consumption endpoint (outbound) and the order list
+- [x] The consumption endpoint (outbound)
+- [ ] The order list
 - [ ] Seed data and checks
 - [ ] Pull Request into `main`
 
@@ -151,6 +152,7 @@ Newest first. One line per meaningful change.
 
 | Date | Change |
 |---|---|
+| 2026-12-30 | Inventory management: added `POST /inventory/orders/outbound` (consumptions) with the stock check, and its tests |
 | 2026-12-27 | Finished reorganizing `services/api` into one folder per feature and recorded decision D19; the API description is identical to the one before |
 | 2026-12-27 | Moved the supplier code into `services/api/suppliers/`: the queries are in `supplier_repository.py` and the rules in `supplier_service.py`; `core/database.py` now holds connections only; no behaviour change |
 | 2026-12-27 | Created `services/api/auth/` with the login check and the `Token` response; `auth_models.py` and `auth_repository.py` are empty for now, because the login stores no data of its own; no behaviour change |

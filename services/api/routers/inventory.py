@@ -12,6 +12,8 @@ from services.api.inventory.inventory_models import MedicalSupply
 from services.api.inventory.inventory_schemas import (
     MedicalSupplyCreate,
     MedicalSupplyRead,
+    SupplyConsumptionCreate,
+    SupplyConsumptionRead,
     SupplyDeliveryCreate,
     SupplyDeliveryRead,
 )
@@ -84,3 +86,23 @@ def create_inbound_order(
     # The user id comes from the login token, never from the request body.
     delivery = inventory_service.create_delivery(session, data, user_uuid=user.id)
     return SupplyDeliveryRead.model_validate(delivery)
+
+
+@router.post("/orders/outbound", status_code=status.HTTP_201_CREATED)
+def create_outbound_order(
+    data: SupplyConsumptionCreate, session: DbSession, user: CurrentUser
+) -> SupplyConsumptionRead:
+    """Record a consumption, which lowers the stock.
+
+    404 if the supply does not exist. 400 if there is not enough stock; nothing is saved.
+    """
+    supply = _get_supply_or_404(session, data.supply_id)
+    try:
+        consumption = inventory_service.create_consumption(
+            session, supply, data, user_uuid=user.id
+        )
+    except inventory_service.InsufficientStockError as error:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail=str(error)
+        ) from None
+    return SupplyConsumptionRead.model_validate(consumption)

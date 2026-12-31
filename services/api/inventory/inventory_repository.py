@@ -35,9 +35,20 @@ def insert_supply(session: Session, supply: MedicalSupply) -> None:
     session.flush()
 
 
+def lock_supply(session: Session, supply: MedicalSupply) -> None:
+    """Make other requests that lock this supply wait until this one is finished."""
+    session.refresh(supply, with_for_update=True)
+
+
 def insert_delivery(session: Session, delivery: SupplyDelivery) -> None:
     """Add a delivery."""
     session.add(delivery)
+    session.flush()
+
+
+def insert_consumption(session: Session, consumption: SupplyConsumption) -> None:
+    """Add a consumption."""
+    session.add(consumption)
     session.flush()
 
 

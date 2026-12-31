@@ -1,4 +1,4 @@
-"""Inventory rules: supplies, deliveries, and calculating stock (the only place that does).
+"""Inventory rules: supplies, deliveries, consumptions, and calculating stock.
 
 Stock = everything delivered minus everything consumed. It is counted per supply for the
 whole company, not per clinic.
@@ -18,12 +18,24 @@ from services.api.inventory.inventory_models import (
 )
 from services.api.inventory.inventory_schemas import (
     MedicalSupplyCreate,
+    SupplyConsumptionCreate,
     SupplyDeliveryCreate,
 )
 
 
 class DuplicateSkuError(Exception):
     """Another supply already uses this sku."""
+
+
+class InsufficientStockError(Exception):
+    """A consumption asks for more than there is. Its message is shown to the client."""
+
+    def __init__(self, name: str, available: int, quantity: int) -> None:
+        # The project instructions require exactly this text.
+        super().__init__(
+            f"Insufficient stock for supply '{name}'. "
+            f"Available: {available}, requested: {quantity}."
+        )
 
 
 def list_supplies(session: Session) -> list[MedicalSupply]:
@@ -60,6 +72,30 @@ def create_delivery(
     session.commit()
     session.refresh(delivery)
     return delivery
+
+
+def create_consumption(
+    session: Session,
+    supply: MedicalSupply,
+    data: SupplyConsumptionCreate,
+    user_uuid: str,
+) -> SupplyConsumption:
+    """Save a consumption, with the user who recorded it.
+
+    Raises InsufficientStockError, and saves nothing, if there is not enough stock.
+    """
+    # Without the lock, two requests at the same moment could both see the last boxes
+    # and both take them. The lock ends when this request commits or fails.
+    inventory_repository.lock_supply(session, supply)
+    available = get_stock(session, supply.id)
+    if data.quantity > available:
+        raise InsufficientStockError(supply.name, available, data.quantity)
+
+    consumption = SupplyConsumption(**data.model_dump(mode="json"), user_uuid=user_uuid)
+    inventory_repository.insert_consumption(session, consumption)
+    session.commit()
+    session.refresh(consumption)
+    return consumption
 
 
 def get_stock_by_supply(
