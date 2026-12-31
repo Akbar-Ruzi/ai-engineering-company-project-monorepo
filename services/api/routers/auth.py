@@ -5,10 +5,12 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 
-from services.api import user_service
-from services.api.dependencies import get_current_user
-from services.api.security import create_access_token
-from services.api.user_models import Token, User, UserRead
+from services.api.auth import auth_service
+from services.api.auth.auth_schemas import Token
+from services.api.core.dependencies import get_current_user
+from services.api.core.security import create_access_token
+from services.api.users.user_models import User
+from services.api.users.user_schemas import UserRead
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -25,7 +27,7 @@ def login(form: Annotated[OAuth2PasswordRequestForm, Depends(OAuth2PasswordReque
     401 with the same message for an unknown email, a wrong password or a deactivated
     account, so the answer never reveals which emails have an account.
     """
-    user = user_service.authenticate_user(form.username, form.password)
+    user = auth_service.authenticate_user(form.username, form.password)
     if user is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

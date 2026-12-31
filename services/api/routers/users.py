@@ -2,8 +2,9 @@
 
 from fastapi import APIRouter, HTTPException, status
 
-from services.api import user_service
-from services.api.user_models import User, UserCreate, UserRead
+from services.api.users import user_service
+from services.api.users.user_models import User
+from services.api.users.user_schemas import UserCreate, UserRead
 
 router = APIRouter(prefix="/users", tags=["users"])
 

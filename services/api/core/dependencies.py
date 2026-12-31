@@ -10,9 +10,9 @@ from typing import Annotated
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 
-from services.api.security import decode_access_token
-from services.api.user_models import User
-from services.api.user_service import get_user_by_id
+from services.api.core.security import decode_access_token
+from services.api.users.user_models import User
+from services.api.users.user_service import get_user_by_id
 
 # Reads the token from the "Authorization: Bearer <token>" header. With no header it
 # answers 401 "Not authenticated" before the route runs. tokenUrl tells Swagger where

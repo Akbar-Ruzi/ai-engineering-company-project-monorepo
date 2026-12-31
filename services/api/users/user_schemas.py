@@ -1,15 +1,11 @@
-"""Users: allowed roles and data models.
-
-A User holds login credentials only. Display name and contact data (name, phone,
-address) belong on a separate Profile, never on User.
-"""
+"""User request and response schemas: what the API accepts and what it returns."""
 
 import re
 from datetime import datetime
-from enum import Enum
-from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
+
+from services.api.users.user_models import Role
 
 # A simple shape check (something@something.something). The project only needs a
 # usable login email, so this avoids adding the extra email-validator package.
@@ -20,35 +16,12 @@ EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 MAX_PASSWORD_BYTES = 72
 
 
-class Role(str, Enum):
-    """The only roles a user can have. Any other value is rejected."""
-
-    ADMIN = "admin"
-    MANAGER = "manager"
-    USER = "user"
-
-
 def normalize_email(value: str) -> str:
     """Trim and lowercase the email, so the same address is never stored twice."""
     email = value.strip().lower()
     if not EMAIL_PATTERN.fullmatch(email):
         raise ValueError("email must look like name@example.com")
     return email
-
-
-class User(BaseModel):
-    """A user as stored in the TinyDB `users` table.
-
-    `id` is a UUID string created by the app. It is the user id carried in the
-    login token, and other tables store it as `user_uuid`.
-    """
-
-    id: str
-    email: str
-    hashed_password: str
-    is_active: bool = True
-    role: Role = Role.USER
-    created_at: datetime
 
 
 class UserCreate(BaseModel):
@@ -82,14 +55,3 @@ class UserRead(BaseModel):
     role: Role
     is_active: bool
     created_at: datetime
-
-
-class Token(BaseModel):
-    """Response of POST /auth/login: the signed token and how to send it.
-
-    `token_type` is always "bearer": the client sends the token back in the header
-    `Authorization: Bearer <access_token>`.
-    """
-
-    access_token: str
-    token_type: Literal["bearer"] = "bearer"
