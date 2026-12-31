@@ -33,7 +33,7 @@ When a question is answered, record the decision in `techContext.md` §1 and rem
 | RAG knowledge base (`services/api`, `uis/backoffice`, `data/`, `docs/`, `tests/`, Milestone 7) | ✅ Merged (PR #5) |
 | Supplier directory API (`services/api`, milestone 09) | 🚧 Backend part merged (PR #6); seeder and the backoffice page still to do |
 | Securing the API (`services/api`, login and route protection) | 🚧 First part merged (PR #8): register (`POST /users`), login (`POST /auth/login`) and the first protected route (`GET /auth/me`) work; the second part comes later |
-| Inventory management, backend (`services/api`, Milestone 5, first project) | 🚧 In progress: the three tables are created in Supabase when the API starts, the `/inventory` router requires login, and all six inventory endpoints work; the example data is still to do. The code in `services/api` is organized in one folder per feature (D19) |
+| Inventory management, backend (`services/api`, Milestone 5, first project) | 🚧 In progress: the three tables are created in Supabase when the API starts, the `/inventory` router requires login, all six inventory endpoints work, and a script adds the example data; the final checks and the pull request are still to do. The code in `services/api` is organized in one folder per feature (D19) |
 | Inventory management, backoffice interface (`uis/backoffice`, Milestone 5, second project) | ⛔ Not started; comes after the backend is merged |
 | Agents, workflows for HealthCore | ⛔ None yet |
 
@@ -62,6 +62,7 @@ When a question is answered, record the decision in `techContext.md` §1 and rem
 - Inventory management, queries: `services/api/inventory/inventory_repository.py` holds the database queries; the service decides when to commit.
 - Inventory management, stock: `services/api/inventory/inventory_service.py` calculates stock as deliveries minus consumptions, in two separate queries: `get_stock` for one supply, `get_stock_by_supply` for all. A supply with no orders has 0.
 - API tests in `tests/api/`: they call only the API's addresses, so they keep working when files move. `tests/conftest.py` points the API at temporary databases, so tests never reach Supabase or the real users file.
+- Inventory management, example data: `services/api/seed_inventory.py` adds the 6 supplies from the briefing, 4 deliveries and 3 consumptions, owned by the registered user in `SEED_USER_EMAIL`. Run it with `uv run python -m services.api.seed_inventory`. If there are already supplies, it adds nothing.
 - Settings: `services/api/core/config.py` reads and checks the API's settings from `.env` when the app starts, with `pydantic-settings` (D18).
 - `memory-bank/` with three files:
   - `projectbrief.md`: company, core problem, the 7 departments with their KPIs and needs, business constraints, goals, and the supplier directory business rules (§7).
@@ -132,7 +133,8 @@ Inventory management, Milestone 5, backend (branch `feature/backend-inventory-ma
 - [x] Reorganize `services/api` into one folder per feature (D19; RAG and knowledge code not included)
 - [x] The consumption endpoint (outbound)
 - [x] The order list
-- [ ] Seed data and checks
+- [x] The script for the example data (`seed_inventory.py`)
+- [ ] Final checks by hand and documentation
 - [ ] Pull Request into `main`
 
 ---
@@ -152,6 +154,7 @@ Newest first. One line per meaningful change.
 
 | Date | Change |
 |---|---|
+| 2026-12-30 | Inventory management: added the script for the example data (`services/api/seed_inventory.py`), the optional `SEED_USER_EMAIL` setting, and tests |
 | 2026-12-30 | Inventory management: added `GET /inventory/orders` (deliveries and consumptions in one list), and its tests |
 | 2026-12-30 | Inventory management: added `POST /inventory/orders/outbound` (consumptions) with the stock check, and its tests |
 | 2026-12-27 | Finished reorganizing `services/api` into one folder per feature and recorded decision D19; the API description is identical to the one before |

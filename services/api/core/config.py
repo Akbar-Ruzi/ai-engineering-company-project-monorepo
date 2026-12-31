@@ -34,6 +34,7 @@ class Settings(BaseSettings):
     tinydb_path: Path = API_DIR / "data" / "healthcore_db.json"
     jwt_secret: SecretStr
     access_token_expire_minutes: int = Field(gt=0)
+    seed_user_email: str | None = None  # only the inventory seed script needs it
 
 
 def load_settings() -> Settings:
