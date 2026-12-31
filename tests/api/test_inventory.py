@@ -1,8 +1,9 @@
-"""The inventory endpoints: products, deliveries and consumptions."""
+"""The inventory endpoints: products, deliveries, consumptions and the order list."""
 
 import pytest
 
 PRODUCTS = "/inventory/products"
+ORDERS = "/inventory/orders"
 INBOUND = "/inventory/orders/inbound"
 OUTBOUND = "/inventory/orders/outbound"
 
@@ -47,6 +48,7 @@ def stock_of(client, account, supply: dict) -> int:
         ("GET", PRODUCTS),
         ("POST", PRODUCTS),
         ("GET", f"{PRODUCTS}/1"),
+        ("GET", ORDERS),
         ("POST", INBOUND),
         ("POST", OUTBOUND),
     ],
@@ -197,3 +199,28 @@ def test_a_consumption_with_wrong_data_is_422(client, account, supply_with_20, c
     response = client.post(OUTBOUND, json=body, headers=account["headers"])
     assert response.status_code == 422
     assert stock_of(client, account, supply_with_20) == 20
+
+
+def test_the_order_list_has_both_types_with_their_supply(client, account, supply_with_20):
+    headers = account["headers"]
+    body = consumption(supply_with_20["id"])
+    saved = client.post(OUTBOUND, json=body, headers=headers).json()
+
+    response = client.get(ORDERS, headers=headers)
+    assert response.status_code == 200
+    # Other tests save orders too, so look only at the orders of this supply.
+    orders = [o for o in response.json() if o["supply_id"] == supply_with_20["id"]]
+    assert [o["order_type"] for o in orders] == ["outbound", "inbound"]  # newest first
+
+    outbound, inbound = orders
+    assert outbound["id"] == saved["id"]
+    assert (outbound["quantity"], inbound["quantity"]) == (5, 20)
+    assert outbound["consumption_type"] == "clinical_use"
+    assert outbound["vendor_name"] is None
+    assert inbound["vendor_name"] == "Test vendor"
+    assert inbound["consumption_type"] is None
+
+    supply = {k: v for k, v in supply_with_20.items() if k != "current_stock"}
+    for order in orders:
+        assert order["supply"] == supply
+        assert order["user_uuid"] == account["id"]

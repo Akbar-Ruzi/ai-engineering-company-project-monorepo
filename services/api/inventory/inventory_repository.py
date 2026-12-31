@@ -52,6 +52,24 @@ def insert_consumption(session: Session, consumption: SupplyConsumption) -> None
     session.flush()
 
 
+def list_orders_with_supply(
+    session: Session,
+    order_table: type[SupplyDelivery] | type[SupplyConsumption],
+) -> list[tuple[SupplyDelivery | SupplyConsumption, MedicalSupply]]:
+    """Every row of one order table, each together with its supply.
+
+    The join loads both in one query. Loading the supply separately for each order would
+    make the number of queries grow with the list.
+    """
+    query = select(order_table, MedicalSupply).join(
+        MedicalSupply, order_table.supply_id == MedicalSupply.id
+    )
+    # return list(session.exec(query).all())
+    result = session.exec(query)
+    rows = result.all()
+    return list(rows)
+
+
 def total_quantity_by_supply(
     session: Session,
     order_table: type[SupplyDelivery] | type[SupplyConsumption],

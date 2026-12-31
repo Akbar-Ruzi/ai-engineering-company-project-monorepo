@@ -12,6 +12,7 @@ from services.api.inventory.inventory_models import MedicalSupply
 from services.api.inventory.inventory_schemas import (
     MedicalSupplyCreate,
     MedicalSupplyRead,
+    OrderRead,
     SupplyConsumptionCreate,
     SupplyConsumptionRead,
     SupplyDeliveryCreate,
@@ -75,6 +76,12 @@ def get_product(supply_id: int, session: DbSession) -> MedicalSupplyRead:
     """Return one supply with its current stock. 404 if the id does not exist."""
     supply = _get_supply_or_404(session, supply_id)
     return _supply_with_stock(supply, inventory_service.get_stock(session, supply_id))
+
+
+@router.get("/orders")
+def list_orders(session: DbSession) -> list[OrderRead]:
+    """List every delivery and consumption, newest first, each with its supply."""
+    return inventory_service.list_orders(session)
 
 
 @router.post("/orders/inbound", status_code=status.HTTP_201_CREATED)

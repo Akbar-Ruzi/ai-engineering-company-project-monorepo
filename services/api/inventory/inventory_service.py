@@ -1,4 +1,4 @@
-"""Inventory rules: supplies, deliveries, consumptions, and calculating stock.
+"""Inventory rules: supplies, deliveries, consumptions, the order list, and stock.
 
 Stock = everything delivered minus everything consumed. It is counted per supply for the
 whole company, not per clinic.
@@ -18,8 +18,11 @@ from services.api.inventory.inventory_models import (
 )
 from services.api.inventory.inventory_schemas import (
     MedicalSupplyCreate,
+    OrderRead,
+    OrderType,
     SupplyConsumptionCreate,
     SupplyDeliveryCreate,
+    SupplySummary,
 )
 
 
@@ -96,6 +99,39 @@ def create_consumption(
     session.commit()
     session.refresh(consumption)
     return consumption
+
+
+def list_orders(session: Session) -> list[OrderRead]:
+    """Every delivery and consumption in one list, newest first, each with its supply."""
+    deliveries = inventory_repository.list_orders_with_supply(session, SupplyDelivery)
+    consumptions = inventory_repository.list_orders_with_supply(
+        session, SupplyConsumption
+    )
+
+    orders = []
+    for delivery, supply in deliveries:
+        orders.append(_to_order(OrderType.INBOUND, delivery, supply))
+    for consumption, supply in consumptions:
+        orders.append(_to_order(OrderType.OUTBOUND, consumption, supply))
+
+    orders.sort(key=lambda order: order.created_at, reverse=True)
+    return orders
+
+
+def _to_order(
+    order_type: OrderType,
+    order: SupplyDelivery | SupplyConsumption,
+    supply: MedicalSupply,
+) -> OrderRead:
+    """Turn a delivery or a consumption into one row of the order list.
+
+    A field that the order does not have (`vendor_name` or `consumption_type`) stays None.
+    """
+    return OrderRead(
+        **order.model_dump(),
+        order_type=order_type,
+        supply=SupplySummary.model_validate(supply),
+    )
 
 
 def get_stock_by_supply(
