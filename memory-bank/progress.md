@@ -33,11 +33,11 @@ When a question is answered, record the decision in `techContext.md` §1 and rem
 | RAG knowledge base (`services/api`, `uis/backoffice`, `data/`, `docs/`, `tests/`, Milestone 7) | ✅ Merged (PR #5) |
 | Supplier directory API (`services/api`, milestone 09) | 🚧 Backend part merged (PR #6); seeder and the backoffice page still to do |
 | Securing the API (`services/api`, login and route protection) | 🚧 First part merged (PR #8): register (`POST /users`), login (`POST /auth/login`) and the first protected route (`GET /auth/me`) work; the second part comes later |
-| Inventory management, backend (`services/api`, Milestone 5, first project) | 🚧 In progress: the three tables are created in Supabase when the API starts, the `/inventory` router requires login, all six inventory endpoints work, and a script adds the example data; the final checks and the pull request are still to do. The code in `services/api` is organized in one folder per feature (D19) |
+| Inventory management, backend (`services/api`, Milestone 5, first project) | 🚧 In progress: the three tables are created in Supabase when the API starts, the `/inventory` router requires login, all six inventory endpoints work, and a script adds the example data; `services/api/README.md` explains how to run it; only the pull request is still to do. The code in `services/api` is organized in one folder per feature (D19) |
 | Inventory management, backoffice interface (`uis/backoffice`, Milestone 5, second project) | ⛔ Not started; comes after the backend is merged |
 | Agents, workflows for HealthCore | ⛔ None yet |
 
-**Current work:** Milestone 5, inventory management, backend project: medical supplies, deliveries and consumptions under `/inventory`, stored in Supabase (PostgreSQL). Users stay in TinyDB (D12), and every inventory route will use the existing login (D16).
+**Current work:** Milestone 5, inventory management, backend project: medical supplies, deliveries and consumptions under `/inventory`, stored in Supabase (PostgreSQL). Users stay in TinyDB (D12), and every inventory route uses the existing login (D16).
 **Later:** the second part of Securing the API: profiles, the rest of user CRUD and protecting the `/suppliers` routes.
 **Active branch:** `feature/backend-inventory-management`
 
@@ -66,7 +66,7 @@ When a question is answered, record the decision in `techContext.md` §1 and rem
 - Settings: `services/api/core/config.py` reads and checks the API's settings from `.env` when the app starts, with `pydantic-settings` (D18).
 - `memory-bank/` with three files:
   - `projectbrief.md`: company, core problem, the 7 departments with their KPIs and needs, business constraints, goals, and the supplier directory business rules (§7).
-  - `techContext.md`: stack and tooling, what does not exist yet, the folder map, where each HealthCore need will live, decisions D1–D19, and technical constraints.
+  - `techContext.md`: stack and tooling, what does not exist yet, the folder map, where each HealthCore need will live, decisions D1–D20, and technical constraints.
   - `progress.md`: this file.
 - `AGENTS.md` at the repo root: session-start reads, the 7-step pre-commit workflow, protected paths, stop-and-ask rules, and pointers to `.agents/`.
 - `.agents/rules/monorepo-structure.md`: an always-active rule for where new code goes (folder table, no parallel trees, one subfolder + README per unit).
@@ -76,7 +76,7 @@ Each app runs on its own; see its `README.md`. For the knowledge base, see `docs
 
 **Known gaps:**
 
-- `services/api/` has no `README.md`, and `uis/backoffice/README.md` is still the default Next.js one.
+- `uis/backoffice/README.md` is still the default Next.js one.
 - `AGENTS.md` §3 step 2 still says no checks are configured, but they now exist (`techContext.md` §3).
 - `uis/website/README.md` mentions `REVIEW.md` and `tests/validation.test.mjs`, but neither file is in the source repo's commit.
 
@@ -134,7 +134,7 @@ Inventory management, Milestone 5, backend (branch `feature/backend-inventory-ma
 - [x] The consumption endpoint (outbound)
 - [x] The order list
 - [x] The script for the example data (`seed_inventory.py`)
-- [ ] Final checks by hand and documentation
+- [x] Final checks by hand and documentation (`services/api/README.md`)
 - [ ] Pull Request into `main`
 
 ---
@@ -154,6 +154,7 @@ Newest first. One line per meaningful change.
 
 | Date | Change |
 |---|---|
+| 2026-12-31 | Inventory management: added `services/api/README.md` (how to run the API, endpoints, inventory rules, structure) and recorded decision D20 |
 | 2026-12-30 | Inventory management: added the script for the example data (`services/api/seed_inventory.py`), the optional `SEED_USER_EMAIL` setting, and tests |
 | 2026-12-30 | Inventory management: added `GET /inventory/orders` (deliveries and consumptions in one list), and its tests |
 | 2026-12-30 | Inventory management: added `POST /inventory/orders/outbound` (consumptions) with the stock check, and its tests |
